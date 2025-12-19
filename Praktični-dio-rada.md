@@ -121,7 +121,7 @@ Namjernim uvođenjem navedenih ranjivosti stvoren je kontrolirani, ali realisti�
 
 ## 3.7. Jačanje sigurnosti Kubernetes klastera
 
-Nakon namjernog uvođenja sigurnosnih ranjivosti opisanih u 3.5. poglavlju te skeniranja stanja, sljedeći korak rada bio je primjena sigurnosnih best practices s ciljem mitigacije identificiranih rizika i jačanja sigurnosti Kubernetes klastera. Fokus ovog dijela rada bio je na uklanjanju pogrešnih konfiguracija i implementaciji preporučenih sigurnosnih mehanizama, uključujući ažuriranje kontejnerskih slika na ne-ranjive verzije, uvođenje potrebnih _RBAC_ pravila, implementaciju _NetworkPolicy_ konfiguracija za mrežnu segmentaciju te primjenu pod sigurnosnih administracija _(engl. Pod Security Admission - PSA)_ mehanizma za provođenje sigurnosnih standarda na razini pod-ova. Ovim pristupom omogućena je jasna usporedba između namjerno nesigurne i ojačane verzije sustava, čime se demonstrira kako pravilne konfiguracije značajno smanjuju površinu napada i ukupni sigurnosni rizik Kubernetes okruženja.
+Nakon namjernog uvođenja sigurnosnih ranjivosti opisanih u 3.5. poglavlju te skeniranja stanja, sljedeći korak rada bio je primjena najboljih sigurnosnih vježbi s ciljem mitigacije identificiranih rizika i jačanja sigurnosti Kubernetes klastera. Fokus ovog dijela rada bio je na uklanjanju pogrešnih konfiguracija i implementaciji preporučenih sigurnosnih mehanizama, uključujući ažuriranje kontejnerskih slika na ne-ranjive verzije, uvođenje potrebnih _RBAC_ pravila, implementaciju _NetworkPolicy_ konfiguracija za mrežnu segmentaciju te primjenu pod sigurnosnih administracija _(engl. Pod Security Admission - PSA)_ mehanizma za provođenje sigurnosnih standarda na razini pod-ova. Ovim pristupom omogućena je jasna usporedba između namjerno nesigurne i ojačane verzije sustava, čime se demonstrira kako pravilne konfiguracije značajno smanjuju površinu napada i ukupni sigurnosni rizik Kubernetes okruženja.
 
 Prvi korak jačanja sigurnosti odnosio se na ažuriranje kontejnerskih slika na novije i sigurnije verzije. U Dockerfile konfiguracijama za backend i frontend dio aplikacije zamijenjene su zastarjele verzije _Node.js_ i _Nginx_ slika novijim _LTS_ izdanjima. Konkretno, _Node.js_ verzija 16 zamijenjena je verzijom 20, dok je za frontend produkcijsku fazu korištena novija stabilna verzija _Nginx_ 1.27. Ove promjene prikazane su u nastavku na slici xx za backend i slici XX za frontend.
 
@@ -174,7 +174,7 @@ Posljednji korak jačanja sigurnosti odnosio se na implementaciju _PSA_ mehanizm
 <p align="center">
   <img width="701" height="343" alt="image_2025-12-19_12-17-23" src="https://github.com/user-attachments/assets/9364bb4a-2cb2-4daa-acd6-4b5a28ef6f3b" />
   <br>
-  <em>Slika xx. Prikaz definiranih eksplicitnih dozvola za nužne mrežne tokove</em>
+  <em>Slika xx. Implementacija PSA mehanizma</em>
 </p>
 
 Kako bi se zadovoljili zahtjevi restricted profila, u deployment konfiguracijama za backend, frontend i MongoDB dodani su odgovarajući _securityContext_ parametri. Pod-ovi se izvršavaju kao ne-root korisnici s eksplicitno definiranim UID-ovima, onemogućene su privilegirane operacije, a pristup root filesystem-u je ograničen u mjeri u kojoj to funkcionalnost aplikacije dopušta, prikazano kasnije u nastavku na slici xx, u deploymentu su iste promjene tako da će se samo jedna prikazati. Ove mjere značajno smanjuju mogućnost eskalacije privilegija i potencijalnog kompromitiranja host sustava.
@@ -182,10 +182,10 @@ Kako bi se zadovoljili zahtjevi restricted profila, u deployment konfiguracijama
 <p align="center">
   <img width="660" height="1100" alt="image_2025-12-19_12-19-26" src="https://github.com/user-attachments/assets/d4231bdd-f952-4a47-9bce-22e98a10aa26" />
   <br>
-  <em>Slika xx. Prikaz definiranih eksplicitnih dozvola za nužne mrežne tokove</em>
+  <em>Slika xx. Postavljanje zahtjeva restricted profila</em>
 </p>
 
-Primjenom navedenih sigurnosnih mjera uspješno su ispunjeni svi zahtjevi zadatka koji se odnose na primjenu sigurnosnih best practices u Kubernetes okruženju. Rezultirajuća konfiguracija predstavlja ojačanu i sigurnu verziju aplikacije Chatty, koja je znatno otpornija na poznate napade i pogrešne konfiguracije u odnosu na ranije predstavljenu ranjivu implementaciju. Ovakav pristup jasno demonstrira važnost pravilne konfiguracije Kubernetes resursa te pruža kvalitetnu osnovu za usporednu analizu sigurnih i nesigurnih sustava u nastavku rada.
+Primjenom navedenih sigurnosnih mjera uspješno su ispunjeni svi zahtjevi zadatka koji se odnose na primjenu najboljih sigurnosnih vježbi u Kubernetes okruženju. Rezultirajuća konfiguracija predstavlja ojačanu i sigurnu verziju aplikacije Chatty, koja je znatno otpornija na poznate napade i pogrešne konfiguracije u odnosu na ranije predstavljenu ranjivu implementaciju. Ovakav pristup jasno demonstrira važnost pravilne konfiguracije Kubernetes resursa te pruža kvalitetnu osnovu za usporednu analizu sigurnih i nesigurnih sustava u nastavku rada.
 
 ## 3.8.  Analiza sigurnosnog stanja nakon jačanja sustava
 
