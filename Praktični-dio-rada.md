@@ -70,18 +70,21 @@ Sljedeći korak bio je uvođenje ranjivosti kroz nesigurne _runtime_ konfiguraci
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/b914cba7-1ba2-4ffd-afa5-8861877262f2" width="655" height="961" alt="Slika 21"/>
+  <img width="709" height="732" alt="image_2025-12-19_11-32-32" src="https://github.com/user-attachments/assets/fd38b11c-3918-42bb-8b38-cb8daa4e3a1c" />
   <br>
   <em>Slika 21. Izvršavanje pod-a s root privilegijama, eskalacije privilegija, Linux capabilities</em>
 </p>
 
-Još jedna od namjerno uvedenih ranjivosti odnosi se i na izlaganje nepotrebnih portova. Backend dio aplikacije konfiguriran je tako da, uz standardni aplikacijski port, izlaže i dodatne debug port koji se koristi za _Node.js inspector_ te mongoDB port koji omogučava pregled cijele baze, prikazano u nastavku na slici 22. Takvi portovi nikada ne bi smjeli biti dostupni u produkcijskom okruženju jer mogu omogućiti neovlašteno „zavirivanje“ i debugiranje aplikacije te curenje osjetljivih informacija. Osim toga, u početnim konfiguracijama baze podataka korištene su slabe i lako pogodite vjerodajnice (korisničko ime i lozinka) koje su zapisane u otvorenom tekstu unutar _.yaml_ datoteka, u nastavku prikazano na slici 23. Izostavljanjem korištenja Kubernetes _secrets_ mehanizma dodatno naglašava sigurnosni propust i predstavlja čestu grešku u loše dizajniranim sustavima.
+
+Još jedna od namjerno uvedenih ranjivosti odnosi se i na izlaganje nepotrebnih portova. Backend dio aplikacije konfiguriran je tako da, uz standardni aplikacijski port, izlaže i dodatan debug port koji se koristi za _Node.js inspector_, prikazano u nastavku na slici 22. Takvi portovi nikada ne bi smjeli biti dostupni u produkcijskom okruženju jer mogu omogućiti neovlašteno „zavirivanje“ i debugiranje aplikacije te curenje osjetljivih informacija. Osim toga, u početnim konfiguracijama baze podataka korištene su slabe i lako pogodite vjerodajnice (korisničko ime i lozinka) koje su zapisane u otvorenom tekstu unutar _.yaml_ datoteka, u nastavku prikazano na slici 23. Izostavljanjem korištenja Kubernetes _secrets_ mehanizma dodatno naglašava sigurnosni propust i predstavlja čestu grešku u loše dizajniranim sustavima.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/46f0c5ee-d88f-40f9-9566-6c4595815357" width="384" height="145" alt="Slika 22"/>
+  <img width="457" height="647" alt="image_2025-12-19_11-30-56" src="https://github.com/user-attachments/assets/dc472397-3c8d-4674-8445-db31fa2a0d95" />
   <br>
-  <em>Slika 22. Dodani debug i mongoDB portovi koji su izloženi</em>
+  <em>Slika 22. Dodani debug porto koji je izložen</em>
 </p>
+
+
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/e46494f1-68c6-4ea1-95f7-a846ac9ed227" width="298" height="92" alt="Slika 23"/>
@@ -98,10 +101,11 @@ Posljednji dio namjernog uvođenja ranjivosti odnosi se na sigurnosne politike k
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/59e61793-cbab-4e6b-91b6-c7887d657231" width="983" height="608" alt="Slika 25"/>
+  <img width="692" height="858" alt="image_2025-12-19_11-31-26" src="https://github.com/user-attachments/assets/0d3c698b-5084-4ca3-b2ea-614e718a7500" />
   <br>
   <em>Slika 25. NetworkPolicy konfiguracije</em>
 </p>
+
 
 Dodatno, kreiran je namespace s oznakama koje omogućuju pokretanje privilegiranih pod-ova, čime su onemogućeni Pod Security standardi, prikazano u nastavku na slici 24. Takva konfiguracija služi kao primjer okruženja bez ikakvih sigurnosnih ograničenja na razini pod-ova. 
 
