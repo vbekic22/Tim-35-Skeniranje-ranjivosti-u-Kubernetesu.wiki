@@ -46,8 +46,16 @@ Takav pristup značajno povećava sigurnosni rizik jer starije verzije softvera 
 
 
 
-<img width="715" height="187" alt="slika 19" src="https://github.com/user-attachments/assets/71418c7c-9717-4a01-806d-26b797436cc5" />
-<p><em>Slika 19. Uvođenje starijih verzija slika za mongoDB</em></p>
+<div style="text-align: center;">
+  <img
+    src="https://github.com/user-attachments/assets/71418c7c-9717-4a01-806d-26b797436cc5"
+    width="715"
+    height="187"
+    alt="Slika 19"
+  />
+  <p><em>Slika 19. Uvođenje starijih verzija slika za MongoDB</em></p>
+</div>
+
 
 
 Sljedeći korak bio je uvođenje ranjivosti kroz nesigurne runtime konfiguracije. U Dockerfile-ovima je uklonjena praksa kreiranja korisnika s ograničenim privilegijama, čime su kontejneri ostavljeni da se izvršavaju kao root korisnik, što je prikazano u nastavku na slici 20. Takva konfiguracija predstavlja značajan sigurnosni rizik jer potencijalni napadač, u slučaju kompromitacije aplikacije, dobiva root pristup unutar kontejnera. Dodatno, u Kubernetes deployment .yaml datotekama je definiran securityContext s postavkom runAsUser: 0, čime se potvrđuje izvršavanje pod-ova s root privilegijama. Također su omogućene eskalacije privilegija, dopušten je upis u root filesystem te su dodijeljene sve Linux capabilities, bez ikakvog ograničavanja, što je prikazano na slici 21. Ovakva konfiguracija predstavlja primjer izrazito nesigurne prakse koja može dovesti do potpunog preuzimanja kontrole nad kontejnerom, a u određenim slučajevima i nad samim čvorom klastera.
@@ -55,29 +63,38 @@ Sljedeći korak bio je uvođenje ranjivosti kroz nesigurne runtime konfiguracije
 
 
 <img width="1009" height="772" alt="slika 20" src="https://github.com/user-attachments/assets/c0c17b2a-6820-422d-9954-dab3d86cfb51" />
-
+<p><em>Slika 20. Uklonjena praksa kreiranja korisnika s ograničenim privilegijama i pokretanje kontejnera kao root</em></p>
 
 
 
 <img width="655" height="961" alt="slika 21" src="https://github.com/user-attachments/assets/b914cba7-1ba2-4ffd-afa5-8861877262f2" />
-
+<p><em>Slika 21. Izvršavanje pod-a s root privilegijama, eskalacije privilegija</em></p>
 
 
 Još jedna od namjerno uvedenih ranjivosti odnosi se i na izlaganje nepotrebnih portova. Backend dio aplikacije konfiguriran je tako da, uz standardni aplikacijski port, izlaže i dodatni debug port koji se koristi za Node.js inspector, prikazano u nastavku na slici 22. Takvi portovi nikada ne bi smjeli biti dostupni u produkcijskom okruženju jer mogu omogućiti neovlašteno „zavirivanje“ i debugiranje aplikacije te curenje osjetljivih informacija. Osim toga, u početnim konfiguracijama baze podataka korištene su slabe i lako pogodite vjerodajnice (username i password) koje su zapisane u otvorenom tekstu unutar YAML datoteka, u nastavku prikazano na slici 23. Izostavljanjem korištenja Kubernetes Secrets mehanizma dodatno naglašava sigurnosni propust i predstavlja čestu grešku u loše dizajniranim sustavima.
 
-Slika
 
-Slika
+<img width="384" height="145" alt="slika 22" src="https://github.com/user-attachments/assets/46f0c5ee-d88f-40f9-9566-6c4595815357" />
+<p><em>Slika 22. Dodan debug port koje je izložen</em></p>
+
+<img width="298" height="92" alt="slika 23" src="https://github.com/user-attachments/assets/e46494f1-68c6-4ea1-95f7-a846ac9ed227" />
+<p><em>Slika 23. Korištenje lako pogodivih vjerodajnica</em></p>
+
+
 
 Posljednji segment namjernog uvođenja ranjivosti odnosi se na sigurnosne politike klastera. Kreirane su RBAC Role i ClusterRole konfiguracije koje omogućuju pristup svim API grupama, resursima i akcijama, prikazano u nastavku na slici 24. Takav pristup u potpunosti krši princip najmanjih privilegija i omogućuje potpunu kontrolu nad namespace-om, odnosno cijelim klasterom. Uz RBAC, uvedene su i namjerno loše konfigurirane mrežne politike. Jedna od NetworkPolicy konfiguracija dopušta sav ulazni i izlazni promet, čime se u potpunosti poništava svrha mrežne segmentacije, što možemo vidjeti u nastavku na slici 24. S druge strane, druga mrežna politika blokira sav promet prema određenim pod-ovima, što rezultira nefunkcionalnošću aplikacije. Oba primjera jasno demonstriraju kako pogrešno postavljene mrežne politike mogu ili potpuno ukloniti sigurnost ili onemogućiti rad aplikacije. 
 
-Slika
 
-Slika
+<img width="1278" height="686" alt="slika 24" src="https://github.com/user-attachments/assets/5219cc96-41ef-49b5-bb20-e036945fa87b" />
+<p><em>Slika 24. Kreirane RBAC Role i ClusterRole konfiguracije</em></p>
+
+<img width="983" height="608" alt="slika 25" src="https://github.com/user-attachments/assets/59e61793-cbab-4e6b-91b6-c7887d657231" />
+<p><em>Slika 25. NetworkPolicy konfiguracije</em></p>
 
 Dodatno, kreiran je namespace s oznakama koje omogućuju pokretanje privilegiranih pod-ova, čime su onemogućeni Pod Security standardi, prikazano u nastavku na slici 24. Takva konfiguracija služi kao primjer okruženja bez ikakvih sigurnosnih ograničenja na razini pod-ova. 
 
-Slika
+<img width="686" height="229" alt="slika 26" src="https://github.com/user-attachments/assets/cf1068cb-82f5-4c4b-a0ae-7734ffeba68f" />
+<p><em>Slika 26. Kreiran namespace za omogućavanje pokretanje privilegiranih podova</em></p>
 
 Namjernim uvođenjem navedenih ranjivosti stvoren je kontrolirani, ali realistično nesiguran Kubernetes sustav. Time su ispunjeni svi zahtjevi zadatka, a dobivena konfiguracija predstavlja kvalitetnu osnovu za daljnje poglavlje rada u kojem se provodi analiza i skeniranje sigurnosnih propusta pomoću alata. Ovakav pristup omogućuje jasnu usporedbu između sigurnih i nesigurnih konfiguracija te naglašava važnost pravilnog dizajna i održavanja Kubernetes okruženja.
 
