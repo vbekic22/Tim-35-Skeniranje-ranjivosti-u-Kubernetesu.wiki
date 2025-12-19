@@ -1,4 +1,4 @@
-# Uvod
+# 1. Uvod
 
 Ovaj rad se bavi teorijskim i praktičnim pregledom sigurnosti u sustavu temeljenom na Kubernetes okruženju. U početku se radi pregled teorijskih koncepata vezanih uz Kubernetes i njegovu arhitekturu. Nakon što se upoznamo sa platformom Kubernetes prelazimo na pregled sigurnosnih aspekata spomenute platforme gdje će se navesti i pojasniti najčešće prijetnje i ranjivosti rada unutar jednog Kubernetes sustava. U tom dijelu se radi pregled ranjivosti iz raznih aspekata platforme. S obzirom da postoje razni alati koji mogu automatski skenirati ranjivosti Kubernetes sustava neke od njih će se u ovom radu i prikazati, ali i kasnije u praktičnom dijelu i koristiti. 
 
