@@ -32,7 +32,7 @@ U nastavku praktičnog dijela rada Trivy se koristi isključivo za skeniranje Do
 ## 3.4. Analiza sigurnosnog stanja prije uvođenja ranjivosti
 
 
-## 3.5. Uvođenje ranjivosti u sustav
+## 3.5. Uvođenje ranjivosti u Kubernetes klaster
 
 U ovom dijelu rada fokus je stavljen na namjerno uvođenje sigurnosnih ranjivosti unutar Kubernetes okruženja, s ciljem demonstracije pogrešnih konfiguracija. Takav pristup omogućuje jasniji uvid u posljedice loših sigurnosnih odluka te služi kao osnova za kasniju analizu i skeniranje ranjivosti pomoću sigurnosnih alata. Zadatak je zahtijevao namjerno pogrešno konfiguriranje određenih aspekata sustava, uključujući korištenje zastarjelih kontejnerskih slika, pokretanje kontejnera s povišenim privilegijama (ili kao root), izlaganje nepotrebnih servisa i portova te onemogućavanje ili pogrešnu konfiguraciju sigurnosnih politika kao što su RBAC i mrežne politike. Ove promjene su rezultirale u značajno povećanom broju ranjivosti u odnosu na originalnu implementaciju aplikacije Chatty, što nam omogućuje bolje razumijevanje kako pogrešne konfiguracije mogu ugroziti sigurnost Kubernetes klastera. U nastavku ćemo opisati svaku uvedenu ranjivost, uz primjere promjene.
 
@@ -119,7 +119,39 @@ Namjernim uvođenjem navedenih ranjivosti stvoren je kontrolirani, ali realisti�
 
 ## 3.6. Analiza sigurnosnog stanja nakon uvođenja ranjivosti
 
-## 3.7. Uklanjanje ranjivosti i jačanje sustava
+## 3.7. Jačanje sigurnosti Kubernetes klastera
+
+Nakon namjernog uvođenja sigurnosnih ranjivosti opisanih u 3.5. poglavlju te skeniranja stanja, sljedeći korak rada bio je primjena sigurnosnih best practices s ciljem mitigacije identificiranih rizika i jačanja sigurnosti Kubernetes klastera. Fokus ovog dijela rada bio je na uklanjanju pogrešnih konfiguracija i implementaciji preporučenih sigurnosnih mehanizama, uključujući ažuriranje kontejnerskih slika na ne-ranjive verzije, uvođenje potrebnih _RBAC_ pravila, implementaciju _NetworkPolicy_ konfiguracija za mrežnu segmentaciju te primjenu pod sigurnosnih administracija _(engl. Pod Security Admission - PSA)_ mehanizma za provođenje sigurnosnih standarda na razini pod-ova. Ovim pristupom omogućena je jasna usporedba između namjerno nesigurne i ojačane verzije sustava, čime se demonstrira kako pravilne konfiguracije značajno smanjuju površinu napada i ukupni sigurnosni rizik Kubernetes okruženja.
+
+Prvi korak jačanja sigurnosti odnosio se na ažuriranje kontejnerskih slika na novije i sigurnije verzije. U Dockerfile konfiguracijama za backend i frontend dio aplikacije zamijenjene su zastarjele verzije _Node.js_ i _Nginx_ slika novijim _LTS_ izdanjima. Konkretno, _Node.js_ verzija 16 zamijenjena je verzijom 20, dok je za frontend produkcijsku fazu korištena novija stabilna verzija _Nginx_ 1.27. Ove promjene prikazane su u nastavku na slici xx za backend i slici XX za frontend.
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/cf1068cb-82f5-4c4b-a0ae-7734ffeba68f" width="686" height="229" alt="Slika 26"/>
+  <br>
+  <em>Slika 26. Kreiran namespace za omogućavanje pokretanje privilegiranih podova</em>
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/cf1068cb-82f5-4c4b-a0ae-7734ffeba68f" width="686" height="229" alt="Slika 26"/>
+  <br>
+  <em>Slika 26. Kreiran namespace za omogućavanje pokretanje privilegiranih podova</em>
+</p>
+
+Ažuriranjem kontejnerskih slika uklonjen je velik broj poznatih sigurnosnih ranjivosti (CVE-ova) prisutnih u starijim verzijama softvera. Također, korištenje aktivno održavanih _LTS_ verzija osigurava redovita sigurnosna ažuriranja i dugoročnu podršku. Sličan pristup primijenjen je i na bazu podataka, gdje je _MongoDB_ slika ažurirana s verzije 4.0 na verziju 7.0, čime su uklonjeni poznati kritični sigurnosni propusti prisutni u starijem izdanju. Prikaz promjene _MongoDB_ slike prikazan je u nastavku na slici XX.
+
+Sljedeći korak odnosio se na implementaciju _RBAC_ mehanizma u skladu s principom najmanjih privilegija. Za svaki dio aplikacije (backend, frontend i MongoDB) definiran je zaseban _ServiceAccount_, čime je izbjegnuto korištenje defaultnog _ServiceAccount-a_ s potencijalno preširokim dozvolama. Backend aplikaciji dodijeljena je posebna _Role_ s minimalnim potrebnim ovlastima, konkretno dozvolom za čitanje Kubernetes _secret_ resursa potrebnih za dohvat _JWT_ tajne. Ovaj _Role_ je zatim povezana s backend _ServiceAccount-om_ pomoću _RoleBinding-a_.
+
+Frontend i MongoDB podovi nemaju dodijeljene dodatne Role ili dozvole jer ne komuniciraju s Kubernetes API-jem, čime se dodatno smanjuje rizik od zloupotrebe u slučaju kompromitacije pojedinog pod-a. Ovakav RBAC model značajno ograničava potencijalne posljedice napada i sprječava neovlašten pristup resursima unutar namespace-a.
+
+U svrhu dodatne izolacije i kontrole mrežnog prometa implementirane su _NetworkPolicy_ konfiguracije. Prvo je definirana _default deny_ politika koja blokira sav ulazni i izlazni promet između pod-ova unutar namespace-a, čime je onemogućena implicitna komunikacija između servisa. Nakon toga su definirane eksplicitne dozvole za nužne mrežne tokove: promet s Ingress controllera prema frontend pod-ovima, komunikacija između frontend i backend servisa te komunikacija između backend servisa i MongoDB baze podataka.
+
+Na ovaj način postignuta je mikrosegmentacija mreže unutar klastera, čime se sprječava lateralno kretanje napadača u slučaju kompromitacije jednog od servisa. _NetworkPolicy_ konfiguracije osiguravaju da svaki servis može komunicirati isključivo s onim komponentama koje su mu nužno potrebne za ispravan rad aplikacije.
+
+Posljednji korak jačanja sigurnosti odnosio se na implementaciju _PSA_ mehanizma. Na razini _namespace-a_ postavljene su oznake koje nameću korištenje _restricted_ sigurnosnog profila. Time Kubernetes automatski provjerava i blokira pokretanje pod-ova koji ne zadovoljavaju stroge sigurnosne zahtjeve, poput zabrane izvršavanja kao root korisnik, onemogućavanja eskalacije privilegija, uklanjanja svih Linux capabilities te korištenja defaultnog _seccomp profila_.
+
+Kako bi se zadovoljili zahtjevi restricted profila, u deployment konfiguracijama za backend, frontend i MongoDB dodani su odgovarajući _securityContext_ parametri. Pod-ovi se izvršavaju kao ne-root korisnici s eksplicitno definiranim UID-ovima, onemogućene su privilegirane operacije, a pristup root filesystem-u je ograničen u mjeri u kojoj to funkcionalnost aplikacije dopušta. Ove mjere značajno smanjuju mogućnost eskalacije privilegija i potencijalnog kompromitiranja host sustava.
+
+Primjenom navedenih sigurnosnih mjera uspješno su ispunjeni svi zahtjevi zadatka koji se odnose na primjenu sigurnosnih best practices u Kubernetes okruženju. Rezultirajuća konfiguracija predstavlja ojačanu i sigurnu verziju aplikacije Chatty, koja je znatno otpornija na poznate napade i pogrešne konfiguracije u odnosu na ranije predstavljenu ranjivu implementaciju. Ovakav pristup jasno demonstrira važnost pravilne konfiguracije Kubernetes resursa te pruža kvalitetnu osnovu za usporednu analizu sigurnih i nesigurnih sustava u nastavku rada.
 
 ## 3.8.  Analiza sigurnosnog stanja nakon jačanja sustava
 
