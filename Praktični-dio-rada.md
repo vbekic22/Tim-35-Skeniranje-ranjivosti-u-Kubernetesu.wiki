@@ -1,4 +1,4 @@
-# 3. Praktični dio rada
+![alt](url)# 3. Praktični dio rada
 
 ## 3.1. Instalacija i pokretanje Kubernetes klastera
 
@@ -42,9 +42,11 @@ SLIKA
 
 SLIKA
 
-Takav pristup značajno povećava sigurnosni rizik jer starije verzije softvera često sadrže poznate ranjivosti (CVE-ove) koje su u novijim izdanjima već „zakrpane“. Osim toga, korištenje Debian-baziranih slika umjesto minimalnih Alpine slika dodatno povećava površinu napada zbog većeg broja instaliranih paketa. Sličan pristup primijenjen je i kod baze podataka, gdje je MongoDB slika namjerno zaključana na verziju 4.0, koja je znatno starija i sadrži poznate kritične sigurnosne propuste. Time je stvoren realističan scenarij aplikacije koja koristi zastarjeli softver, što je čest problem u dugotrajno održavanim sustavima.
+Takav pristup značajno povećava sigurnosni rizik jer starije verzije softvera često sadrže poznate ranjivosti (CVE-ove) koje su u novijim izdanjima već „zakrpane“. Osim toga, korištenje Debian-baziranih slika umjesto minimalnih Alpine slika dodatno povećava površinu napada zbog većeg broja instaliranih paketa. Sličan pristup primijenjen je i kod baze podataka, gdje je MongoDB slika namjerno zaključana na verziju 4.0, koja je znatno starija i sadrži poznate kritične sigurnosne propuste. Time je stvoren realističan scenarij aplikacije koja koristi zastarjeli softver, što je čest problem u dugotrajno održavanim sustavima. Prikaz možemo vidjeti u nastavku
 
-SLika 
+
+<img width="715" height="187" alt="slika 19" src="https://github.com/user-attachments/assets/71418c7c-9717-4a01-806d-26b797436cc5" />
+
 
 Sljedeći korak bio je uvođenje ranjivosti kroz nesigurne runtime konfiguracije. U Dockerfile-ovima je uklonjena praksa kreiranja korisnika s ograničenim privilegijama, čime su kontejneri ostavljeni da se izvršavaju kao root korisnik, što je prikazano u nastavku na slici 20. Takva konfiguracija predstavlja značajan sigurnosni rizik jer potencijalni napadač, u slučaju kompromitacije aplikacije, dobiva root pristup unutar kontejnera. Dodatno, u Kubernetes deployment .yaml datotekama je definiran securityContext s postavkom runAsUser: 0, čime se potvrđuje izvršavanje pod-ova s root privilegijama. Također su omogućene eskalacije privilegija, dopušten je upis u root filesystem te su dodijeljene sve Linux capabilities, bez ikakvog ograničavanja, što je prikazano na slici 21. Ovakva konfiguracija predstavlja primjer izrazito nesigurne prakse koja može dovesti do potpunog preuzimanja kontrole nad kontejnerom, a u određenim slučajevima i nad samim čvorom klastera.
 
