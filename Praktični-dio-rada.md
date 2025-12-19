@@ -126,15 +126,15 @@ Nakon namjernog uvođenja sigurnosnih ranjivosti opisanih u 3.5. poglavlju te sk
 Prvi korak jačanja sigurnosti odnosio se na ažuriranje kontejnerskih slika na novije i sigurnije verzije. U Dockerfile konfiguracijama za backend i frontend dio aplikacije zamijenjene su zastarjele verzije _Node.js_ i _Nginx_ slika novijim _LTS_ izdanjima. Konkretno, _Node.js_ verzija 16 zamijenjena je verzijom 20, dok je za frontend produkcijsku fazu korištena novija stabilna verzija _Nginx_ 1.27. Ove promjene prikazane su u nastavku na slici xx za backend i slici XX za frontend.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/cf1068cb-82f5-4c4b-a0ae-7734ffeba68f" width="686" height="229" alt="Slika 26"/>
+  <img width="643" height="987" alt="image_2025-12-19_12-04-40" src="https://github.com/user-attachments/assets/4f63d7a3-8473-4b52-8c2d-77d678c50dd4" />
   <br>
-  <em>Slika 26. Kreiran namespace za omogućavanje pokretanje privilegiranih podova</em>
+  <em>Slika xx. Ažuriranje starijih verzija slika u backend/Dockerfile</em>
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/cf1068cb-82f5-4c4b-a0ae-7734ffeba68f" width="686" height="229" alt="Slika 26"/>
+  <img width="703" height="1159" alt="image_2025-12-19_12-04-59" src="https://github.com/user-attachments/assets/7b64310f-9251-4fca-a218-a9fa1f59a845" />
   <br>
-  <em>Slika 26. Kreiran namespace za omogućavanje pokretanje privilegiranih podova</em>
+  <em>Slika xx. Ažuriranje starijih verzija slika u frontend/Dockerfile</em>
 </p>
 
 Ažuriranjem kontejnerskih slika uklonjen je velik broj poznatih sigurnosnih ranjivosti (CVE-ova) prisutnih u starijim verzijama softvera. Također, korištenje aktivno održavanih _LTS_ verzija osigurava redovita sigurnosna ažuriranja i dugoročnu podršku. Sličan pristup primijenjen je i na bazu podataka, gdje je _MongoDB_ slika ažurirana s verzije 4.0 na verziju 7.0, čime su uklonjeni poznati kritični sigurnosni propusti prisutni u starijem izdanju. Prikaz promjene _MongoDB_ slike prikazan je u nastavku na slici XX.
