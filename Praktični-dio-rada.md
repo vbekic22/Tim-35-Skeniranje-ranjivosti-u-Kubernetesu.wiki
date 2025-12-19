@@ -13,20 +13,20 @@ Budući da se praktični dio rada izvodi na operacijskom sustavu Windows, Trivy 
 
 Prije same instalacije Trivy alata bilo je potrebno osigurati da je na sustavu instaliran i pokrenut Docker Desktop. Docker je nužan jer Trivy koristi Docker okruženje za pristup i analizu kontejnerskih slika. Također je bilo potrebno imati administratorska prava na računalu kako bi se alat mogao pravilno instalirati i dodati u sistemsku putanju operacijskog sustava.
 
-Postupak instalacije započinje preuzimanjem odgovarajuće verzije Trivy alata sa službene dokumentacije. Za operacijski sustav Windows dostupna je arhiva u .zip formatu koja sadrži izvršnu datoteku trivy.exe. Nakon preuzimanja, arhiva se raspakira u odabrani direktorij na lokalnom računalu, primjerice C:\trivy.
+Postupak instalacije započinje preuzimanjem odgovarajuće verzije Trivy alata sa službene dokumentacije. Za operacijski sustav Windows dostupna je arhiva u _.zip_ formatu koja sadrži izvršnu datoteku _trivy.exe_. Nakon preuzimanja, arhiva se raspakira u odabrani direktorij na lokalnom računalu, primjerice _C:\trivy_.
 
 <p align="center">
-<img width="756" height="72" alt="SIS1" src="https://github.com/user-attachments/assets/42c38de6-9562-4925-8a85-52c7ca5591c0" />
+<img width="945" height="90" alt="image" src="https://github.com/user-attachments/assets/44ced1a9-027a-4c41-a0ca-5ad48873b957" />
   <br>
-  <em>Slika 18. Provjera ispravnosti instalcije</em>
+  <em>Slika 17. Verzija Trivy alata sa službene dokumentacije</em>
 </p>
 
 Kako bi se Trivy mogao pokretati iz bilo kojeg direktorija u naredbenom retku, potrebno je dodati putanju do raspakirane datoteke u PATH varijablu okruženja. Na taj način omogućuje se jednostavno korištenje alata bez potrebe za upisivanjem pune putanje do izvršne datoteke. Nakon dodavanja direktorija u PATH varijablu, promjene se primjenjuju ponovnim pokretanjem Command Prompt ili PowerShell prozora.
 
-Nakon završetka instalacije, ispravnost instalacije provjerava se pokretanjem naredbe trivy version u naredbenom retku. Ako je instalacija uspješno provedena, naredba ispisuje verziju Trivy alata čime se potvrđuje da je alat pravilno instaliran i spreman za korištenje.
+Nakon završetka instalacije, ispravnost instalacije provjerava se pokretanjem naredbe _trivy version_ u naredbenom retku. Ako je instalacija uspješno provedena, naredba ispisuje verziju Trivy alata čime se potvrđuje da je alat pravilno instaliran i spreman za korištenje.
 
 <p align="center">
-![SIS2](https://github.com/user-attachments/assets/b50c90f4-8526-486f-84e9-22a2d0dab4de)
+<img width="508" height="69" alt="image" src="https://github.com/user-attachments/assets/8d855a5e-0f42-42cf-aa86-88165c3e4a6e" />
   <br>
   <em>Slika 18. Provjera ispravnosti instalcije</em>
 </p>
@@ -35,9 +35,115 @@ U nastavku praktičnog dijela rada Trivy se koristi isključivo za skeniranje Do
 
 ### 3.3.2. Kube-bench
 
+U ovom dijelu praktičnog rada opisan je postupak instalacije i korištenja alata kube-bench, koji se koristi za provjeru sigurnosne konfiguracije Kubernetes klastera u skladu s preporukama CIS Kubernetes Benchmark smjernica. Kube-bench je alat otvorenog koda razvijen od strane tvrtke Aqua Security, a njegova glavna svrha je automatizirana provjera postavki Kubernetes klastera kako bi se utvrdilo koliko su one usklađene s preporučenim sigurnosnim praksama.
+Prema službenoj dokumentaciji, kube-bench se može koristiti na više različitih načina, primjerice instalacijom binarnih datoteka, kompajliranjem iz izvornog koda ili pokretanjem unutar kontejnera. Odabir načina korištenja ovisi o vrsti Kubernetes okruženja i dostupnosti pristupa čvorovima klastera. U produkcijskim okruženjima često se koristi izravna instalacija na čvorove, dok su u razvojnim okruženjima dostupne jednostavnije metode.
+S obzirom na to da se u ovom radu koristi Minikube kao lokalni Kubernetes klaster na operacijskom sustavu Windows, nije moguće koristiti metode koje zahtijevaju izravan pristup Linux čvorovima ili instalaciju binarnih datoteka na sam sustav klastera. Zbog toga je odabrano pokretanje kube-bench alata unutar samog Kubernetes klastera, što je ujedno i najjednostavniji te preporučeni način za ovakva okruženja.
+
+Kube-bench se u ovom radu pokreće kao Kubernetes Job, što omogućuje izvođenje sigurnosnih provjera izravno u kontekstu aktivnog klastera bez dodatne instalacije alata na računalu domaćina. Ovakav pristup pojednostavljuje cijeli postupak i omogućuje ponovljivo izvođenje analize sigurnosti u različitim fazama rada.
+Pokretanje alata provodi se primjenom unaprijed pripremljene YAML konfiguracijske datoteke koja je dostupna u službenom repozitoriju projekta. Analiza se započinje izvršavanjem naredbe:
+_kubectl apply -f https://raw.githubusercontent.com/aquasecurity/kube-bench/v0.6.7/job.yaml_, nakon čega Kubernetes klaster automatski pokreće job koji izvršava sigurnosne provjere prema CIS Kubernetes Benchmark standardu koji odgovara verziji klastera.
+
+<p align="center">
+<img width="945" height="127" alt="image" src="https://github.com/user-attachments/assets/b2993f53-f4a7-4abb-be63-57ec710fdb8a" />
+  <br>
+  <em>Slika 19. Pokretanje alata kube-bench</em>
+</p>
+
+Status izvođenja kube-bench job-a može se provjeriti pomoću naredbe _kubectl get pods_. Nakon što se job završi, rezultati provedenih sigurnosnih provjera dostupni su u zapisima (logovima) job-a, koje je moguće dohvatiti pomoću naredbe _kubectl logs job/kube-bench_. Izlaz naredbe sadrži pregled svih provedenih kontrola, pri čemu su rezultati jasno označeni kao PASS, FAIL ili WARN, ovisno o tome zadovoljava li određena postavka preporučene sigurnosne zahtjeve.
+
+U ovom radu kube-bench se koristi za analizu sigurnosne konfiguracije Kubernetes klastera prije i nakon uvođenja ranjivosti, čime se omogućuje usporedba sigurnosnog stanja klastera u različitim fazama. Iako se analiza provodi u razvojnome Minikube okruženju, rezultati kube-bench alata jasno prikazuju koje bi sigurnosne postavke bilo potrebno dodatno prilagoditi u stvarnom produkcijskom Kubernetes klasteru kako bi se postigla viša razina sigurnosti.
+
 ### 3.3.3. Kube-hunter
 
+U ovom dijelu praktičnog rada opisano je korištenje alata kube-hunter, koji služi za otkrivanje sigurnosnih slabosti Kubernetes klastera iz perspektive potencijalnog napadača. Kube-hunter je alat otvorenog koda koji je razvila tvrtka Aqua Security, a njegova osnovna namjena je aktivno traženje konfiguracijskih propusta, izloženih servisa i mogućih vektora napada unutar Kubernetes okruženja.
+Za razliku od alata Trivy i kube-bench, koji se prvenstveno bave analizom poznatih ranjivosti i provjerom usklađenosti konfiguracije sa sigurnosnim preporukama, kube-hunter pristupa sigurnosti na drugačiji način. On simulira stvarne napadačke scenarije i pokušava otkriti koje su komponente klastera dostupne ili slabo zaštićene, čime se dobiva dodatna razina uvida u sigurnost sustava iz ofenzivne perspektive.
+
+U praktičnom dijelu rada kube-hunter nije pokretan kao lokalni CLI alat niti direktno putem Docker naredbe, već je korišten službeni Kubernetes Job način pokretanja, što je u skladu s preporučenim postupkom za analizu klastera iznutra. Ovaj pristup je posebno prikladan u okruženjima poput Minikube klastera koji se koristi u ovom radu, jer omogućuje alatu da se izvršava kao pod unutar samog klastera i da analizu provodi s realnim privilegijama koje ima jedan Kubernetes workload.
+
+Pokretanje kube-huntera započinje primjenom službenog YAML manifesta pomoću naredbe _kubectl apply -f https://raw.githubusercontent.com/aquasecurity/kube-hunter/main/job.yaml_. Ovom naredbom u klasteru se kreira Kubernetes Job pod nazivom kube-hunter, koji automatski preuzima službenu Docker sliku alata i započinje sigurnosno skeniranje klastera. Nakon uspješnog kreiranja posla, stanje izvršavanja provjerava se naredbom kubectl get pods, pri čemu je vidljivo da je kube-hunter pod pokrenut i nalazi se u stanju Running ili Completed, ovisno o fazi izvođenja analize.
+
+<p align="center">
+<img width="945" height="153" alt="image" src="https://github.com/user-attachments/assets/f412fad5-5ecd-4630-bced-7fa244291f7c" />
+  <br>
+  <em>Slika 20. Pokretanje alata kube-hunter</em>
+</p>
+
+U nastavku praktičnog dijela rada kube-hunter se koristi za procjenu izloženosti Kubernetes klastera potencijalnim napadima prije i nakon uvođenja namjernih ranjivosti. Dobiveni rezultati omogućuju usporedbu sigurnosnog stanja klastera u različitim fazama rada te analizu kako promjene u konfiguraciji klastera i aplikacije utječu na sigurnosni profil sustava iz perspektive napadača. Rezultati dobiveni pomoću kube-hunter alata nadopunjuju analize provedene alatima Trivy i kube-bench te zajedno pružaju cjelovit pregled sigurnosti Kubernetes okruženja.
+
 ## 3.4. Analiza sigurnosnog stanja prije uvođenja ranjivosti
+
+### 3.4.1. Trivy
+
+U okviru analize sigurnosnog stanja sustava prije uvođenja ranjivosti provedeno je skeniranje Docker slika backend i frontend aplikacije pomoću alata Trivy. Cilj ove analize bio je utvrditi postoje li poznate sigurnosne ranjivosti u osnovnom operacijskom sustavu Docker slika te u aplikacijskim ovisnostima prije bilo kakvih namjernih izmjena sustava.
+Analiza backend aplikacije provedena je nad Docker slikom _krishna026/chat-app-backend-image:latest_, koja se temelji na Alpine Linux distribuciji (verzija 3.21.3) i sadrži Node.js aplikaciju zajedno s pripadajućim ovisnostima. Skeniranje je izvršeno naredbom _trivy image krishna026/chat-app-backend-image:latest_.
+
+<p align="center">
+<img width="945" height="657" alt="image" src="https://github.com/user-attachments/assets/226d218a-1414-4033-9b05-46800ee8e8ab" />
+  <br>
+  <em>Slika 21. Analiza backend aplikacije</em>
+</p>
+
+Rezultati skeniranja pokazali su da backend Docker slika sadrži ukupno 12 ranjivosti na razini operacijskog sustava slike, pri čemu je identificirano 5 ranjivosti niske (LOW) i 7 ranjivosti srednje (MEDIUM) razine ozbiljnosti. Ove ranjivosti uglavnom su povezane s osnovnim sistemskim paketima i bibliotekama, poput busybox i OpenSSL paketa. U ovoj razini analize nisu pronađene ranjivosti visoke (HIGH) ni kritične (CRITICAL) razine, što upućuje na relativno stabilno sigurnosno stanje osnovne operacijske slike.
+
+<p align="center">
+<img width="945" height="406" alt="image" src="https://github.com/user-attachments/assets/b29eeac3-3085-4c2d-b914-c75f345cd2b5" />
+  <br>
+  <em>Slika 22. Ranjivosti u aplikacijskim ovisnostima koje koristi backend aplikacija</em>
+</p>
+
+Osim sistemskih paketa, Trivy je identificirao i ranjivosti u aplikacijskim ovisnostima koje koristi backend aplikacija. Na toj razini pronađeno je ukupno 8 ranjivosti, uključujući 1 ranjivost niske (LOW), 6 ranjivosti visoke (HIGH) i 1 kritičnu (CRITICAL) ranjivost. Identificirani problemi odnose se na poznate sigurnosne propuste u Node.js paketima, uključujući mogućnosti uskraćivanja usluge, neadekvatne provjere ulaznih podataka i potencijalne injekcijske napade. Posebno se ističe kritična ranjivost u biblioteci mongoose, koja može predstavljati značajan sigurnosni rizik jer omogućuje zlouporabu aplikacijske logike.
+
+Uz backend, provedeno je i skeniranje Docker slike frontend aplikacije pomoću naredbe _trivy image krishna026/chat-app-frontend-image:latest_. Analizirana frontend Docker slika također se temelji na Alpine Linux distribuciji te sadrži osnovne sistemske pakete i biblioteke potrebne za izvođenje frontend aplikacije.
+
+<p align="center">
+<img width="945" height="906" alt="image" src="https://github.com/user-attachments/assets/c42f12f5-a253-41f5-a100-272971a2de2a" />
+  <br>
+  <em>Slika 23. Analiza frontend aplikacije</em>
+</p>
+
+Rezultati skeniranja frontend Docker slike pokazali su prisutnost više sigurnosnih ranjivosti različitih razina ozbiljnosti. Identificirane ranjivosti većinom su povezane s osnovnim sistemskim paketima i bibliotekama operacijskog sustava, uključujući busybox, libpng, libxml2 i c-ares. Pronađene su ranjivosti niske (LOW), srednje (MEDIUM) i visoke (HIGH) razine ozbiljnosti, kao i dvije kritične (CRITICAL) ranjivost.
+
+Kritične ranjivosti identificirane su u biblioteci libxml2, pri čemu se radi o poznatom sigurnosnom problemu koji može dovesti do uskraćivanja usluge (Denial of Service). Dodatno su pronađene i ranjivosti visoke razine ozbiljnosti u istoj biblioteci, dok ranjivosti u paketu libpng uključuju probleme poput prekoračenja međuspremnika (buffer overflow). Ranjivosti u paketu busybox uglavnom su povezane s mrežnim i arhivskim funkcionalnostima.
+
+Važno je naglasiti da se kod frontend Docker slike većina identificiranih ranjivosti odnosi na sistemske biblioteke operacijskog sustava unutar Docker slike, a ne izravno na aplikacijsku logiku same frontend aplikacije. Također, za većinu pronađenih ranjivosti dostupne su zakrpane verzije paketa, što ukazuje da se radi o poznatim i dokumentiranim sigurnosnim problemima.
+
+Na temelju dobivenih rezultata može se zaključiti da i backend i frontend Docker slike u početnom stanju sadrže određene sigurnosne nedostatke. Kod backend aplikacije naglasak je na ranjivostima aplikacijskih ovisnosti, dok se kod frontend aplikacije ranjivosti većinom odnose na osnovne sistemske biblioteke. Ovi rezultati predstavljaju referentno sigurnosno stanje (baseline) koje će se koristiti za usporedbu s analizom nakon uvođenja dodatnih ranjivosti u sustav.
+
+### 3.4.2. Kube-bench
+
+U sklopu analize sigurnosnog stanja sustava prije uvođenja ranjivosti provedena je provjera konfiguracije Kubernetes klastera pomoću alata kube-bench. Ovaj alat koristi se za provjeru koliko su postavke klastera usklađene s preporukama CIS Kubernetes Benchmark smjernica. Analiza je pokrenuta unutar samog Kubernetes klastera u obliku Kubernetes Job-a, a rezultati su dohvaćeni pomoću naredbe _kubectl logs job/kube-bench_. Dobiveni izlaz prikazuje rezultate provjera označene kao PASS, FAIL ili WARN, ovisno o tome zadovoljava li određena postavka preporučene sigurnosne zahtjeve.
+
+Ukupni rezultati analize pokazali su da je 57 provjera uspješno zadovoljilo preporuke, dok je 14 provjera označeno kao FAIL, a 62 kao WARN. To znači da klaster u početnom stanju ima postavljen velik dio osnovnih sigurnosnih mjera, ali istovremeno sadrži i određene konfiguracijske nedostatke koji bi zahtijevali dodatnu pažnju i prilagodbu.
+
+<p align="center">
+<img width="380" height="217" alt="image" src="https://github.com/user-attachments/assets/746db78d-3a61-450d-aa89-151929886c7b" />
+  <br>
+  <em>Slika 24. Prikaz sažetaka analize</em>
+</p>
+
+U dijelu koji se odnosi na kontrolnu ravninu klastera zabilježeno je nekoliko FAIL stavki. One se uglavnom odnose na dozvole i vlasništvo nad pojedinim direktorijima i datotekama vezanim uz etcd i Kubernetes PKI. Također su uočene postavke API servera koje nisu u skladu s preporukama, posebno vezane uz izostanak konfiguracije audit logiranja. Parametri za zapisivanje i zadržavanje audit logova nisu postavljeni, što bi u produkcijskom okruženju moglo otežati praćenje sigurnosnih događaja.
+
+Osim toga, pronađene su i FAIL stavke povezane s TLS konfiguracijom između API servera i kubeleta, gdje se prema preporukama savjetuje jasno definiranje certifikacijskog autoriteta. Također su prisutne preporuke vezane uz isključivanje opcija profiliranja, koje su u ovom slučaju omogućene, iako se u sigurnije konfiguriranim klasterima obično isključuju.
+
+U dijelu analize radnih čvorova identificirane su FAIL stavke koje se odnose na dozvole pojedinih kubelet konfiguracijskih datoteka. Takve postavke mogu predstavljati sigurnosni rizik ako bi došlo do neovlaštenog pristupa čvoru, jer bi napadač u tom slučaju mogao mijenjati ponašanje kubeleta.
+
+Velik broj WARN stavki odnosi se na preporuke koje zahtijevaju ručno podešavanje ili dodatne sigurnosne mehanizme, kao što su stroža RBAC pravila, ograničavanje privilegija servisnih računa, primjena Pod Security mehanizama i definiranje mrežnih politika. Ovakvi rezultati su očekivani u razvojnim okruženjima poput Minikube klastera, gdje je fokus više na jednostavnosti i funkcionalnosti nego na potpunom sigurnosnom "učvršćivanju" sustava.
+
+Na temelju dobivenih rezultata može se zaključiti da Kubernetes klaster u početnom stanju pokazuje djelomičnu usklađenost s CIS Kubernetes Benchmark preporukama. Iako identificirane sigurnosne slabosti nisu neuobičajene za razvojno okruženje, one jasno ukazuju na područja koja bi u stvarnom produkcijskom sustavu zahtijevala dodatne sigurnosne mjere. Ovi rezultati služe kao referentno stanje (baseline) koje će se koristiti za usporedbu s analizom nakon uvođenja ranjivosti, kako bi se mogao procijeniti utjecaj namjernih nesigurnih promjena na sigurnosni profil Kubernetes klastera.
+
+### 3.4.3. Kube-hunter
+
+U sklopu analize sigurnosnog stanja sustava prije uvođenja ranjivosti provedeno je aktivno ispitivanje Kubernetes klastera pomoću alata kube-hunter. Za razliku od alata koji se temelje na analizi konfiguracijskih datoteka ili poznatih ranjivosti softverskih paketa, kube-hunter pristupa analizi iz perspektive potencijalnog napadača. Njegov cilj je ispitati koje su Kubernetes komponente mrežno dostupne te postoje li mogućnosti njihove zlouporabe. Analiza je pokrenuta unutar klastera kao Kubernetes Job, a rezultati su dohvaćeni pomoću naredbe kubectl logs job/kube-hunter.
+
+Tijekom izvođenja skeniranja kube-hunter je identificirao nekoliko otvorenih Kubernetes servisa unutar klastera. Detektiran je Kubelet API servis na adresi 10.244.0.1 na portu 10250, kao i Kubernetes API Server na adresi 10.96.0.1 na portu 443. Iako je prisutnost ovih servisa normalna i nužna za ispravan rad Kubernetes klastera, njihova dostupnost može predstavljati sigurnosni rizik ako nisu pravilno zaštićeni odgovarajućim mehanizmima autentikacije i autorizacije.
+
+Dodatnom analizom utvrđene su sigurnosne slabosti povezane s pristupom API serveru. Kube-hunter je uspio dohvatiti informaciju o verziji Kubernetes klastera putem API sučelja, što se smatra ranjivošću jer napadaču može olakšati planiranje napada temeljenih na poznatim slabostima određene verzije sustava. Osim toga, zabilježena je mogućnost pristupa API serveru korištenjem servisnog računa, odnosno service account tokena. U slučaju neadekvatno postavljenih RBAC pravila, ovakav pristup može omogućiti neovlaštenu interakciju s resursima klastera.
+
+Osim ranjivosti vezanih uz mrežno dostupne servise, kube-hunter je identificirao i slabosti unutar samog poda u kojem se alat izvršavao. Utvrđeno je da pod ima omogućenu Linux sposobnost CAP_NET_RAW, što u slučaju kompromitacije omogućuje izvođenje različitih mrežnih napada prema drugim podovima na istom čvoru. Također je potvrđen pristup Kubernetes tajnama (Secrets) unutar poda, kao i mogućnost čitanja service account tokena. Ovakve ranjivosti predstavljaju ozbiljan sigurnosni problem jer omogućuju napadaču pristup vjerodajnicama i potencijalnu eskalaciju privilegija.
+
+Rezultati kube-hunter analize pokazuju da Kubernetes klaster u početnom stanju otkriva određene informacije i mogućnosti koje bi u produkcijskom okruženju predstavljale značajan sigurnosni rizik. Iako se analiza provodi u razvojnome Minikube okruženju, pronađene ranjivosti jasno ilustriraju kako nedovoljno ograničen pristup servisima, servisnim računima i dozvolama unutar podova može omogućiti napadaču kretanje unutar klastera i pristup osjetljivim resursima.
+
+Na temelju dobivenih rezultata može se zaključiti da kube-hunter uspješno identificira potencijalne vektore napada i sigurnosne slabosti iz perspektive napadača. Time se ova analiza učinkovito nadopunjuje s rezultatima dobivenima pomoću alata Trivy i kube-bench. Dobiveni nalazi predstavljaju referentno stanje sigurnosti klastera prije uvođenja ranjivosti te će poslužiti kao temelj za usporedbu s analizom nakon namjernih sigurnosnih kompromitacija.
 
 
 ## 3.5. Uvođenje ranjivosti u Kubernetes klaster
