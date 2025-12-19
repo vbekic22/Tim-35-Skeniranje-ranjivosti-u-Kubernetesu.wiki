@@ -46,7 +46,7 @@ Takav pristup značajno povećava sigurnosni rizik jer starije verzije softvera 
 
 
 
-<div style="text-align: center;">
+<center>
   <img
     src="https://github.com/user-attachments/assets/71418c7c-9717-4a01-806d-26b797436cc5"
     width="715"
@@ -54,7 +54,8 @@ Takav pristup značajno povećava sigurnosni rizik jer starije verzije softvera 
     alt="Slika 19"
   />
   <p><em>Slika 19. Uvođenje starijih verzija slika za MongoDB</em></p>
-</div>
+</center>
+
 
 
 
