@@ -153,12 +153,12 @@ Sljedeći korak odnosio se na implementaciju _RBAC_ mehanizma u skladu s princip
   <em>Slika xx. Postavljanje RBAC konfiguracija</em>
 </p>
 
-U svrhu dodatne izolacije i kontrole mrežnog prometa implementirane su _NetworkPolicy_ konfiguracije. Prvo je definirana _default deny_ politika koja blokira sav ulazni i izlazni promet između pod-ova unutar namespace-a, čime je onemogućena implicitna komunikacija između servisa, kasnije prikazano na slici xx). Nakon toga su definirane eksplicitne dozvole za nužne mrežne tokove: promet s Ingress controllera prema frontend pod-ovima, komunikacija između frontend i backend servisa te komunikacija između backend servisa i MongoDB baze podataka. Što je prikazano u nastavku na slikama xx i xx.
+U svrhu dodatne izolacije i kontrole mrežnog prometa implementirane su _NetworkPolicy_ konfiguracije. Prvo je definirana _default deny_ politika koja blokira sav ulazni i izlazni promet između pod-ova unutar namespace-a, čime je onemogućena implicitna komunikacija između servisa, kasnije prikazano na slici xx. Nakon toga su definirane eksplicitne dozvole za nužne mrežne tokove: promet s Ingress controllera prema frontend pod-ovima, komunikacija između frontend i backend servisa te komunikacija između backend servisa i MongoDB baze podataka. Što je prikazano u nastavku na slikama xx i xx.
 
 <p align="center">
   <img width="494" height="1011" alt="image_2025-12-19_12-13-46" src="https://github.com/user-attachments/assets/042a98d5-c48f-41d6-aa90-27104db779f6" />
   <br>
-  <em>Slika xx. Definirana _default deny_ politika koja blokira sav ulazni i izlazni promet između pod-ova</em>
+  <em>Slika xx. Definirana default deny politika koja blokira sav ulazni i izlazni promet između pod-ova</em>
 </p>
 
 <p align="center">
