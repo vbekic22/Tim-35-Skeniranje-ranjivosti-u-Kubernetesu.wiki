@@ -1,11 +1,11 @@
-# Osnove Kubernetes-a
-
-## Osnove i povijest platforme
+# 2. Osnove Kubernetes-a
+## 2.1. Osnove Kubernetes-a
+### 2.1.1. Osnove i povijest platforme
 
 Kubernetes je platforma za orkestraciju kontejnera koji se nalaze na raznim mjestima što fizički, što u mreži. Još je nazivan i K8s što je način zapisa gdje broj slova između prvog i zadnjeg slova je zapisan između upravo tih slova. Pušten je u svojoj trenutnoj formi 2014 od strane Google-a kao vlastiti softver. Kasnije održavanje i izdavanje preuzima CNCF, odnosno Cloud Native Computing Foundation. Važno je napomenuti da je Google u suradnji sa Linux fundacijom osnovao CNCF da bi predstavljao neovisno tijelo za održavanje proizvoda. Prije platforme koju danas znamo kao Kubernetes projekt je započeo svoj život u Google-u kao projekt nekolicine zaposlenika. Tada se projekt nazivao Borg i imao je sličnu strukturu kao i današnju ali jedna drastična razlika je da je originalni Borg bio pisan u C++ jeziku, dok je Kubernetes pisan u programskom jeziku Go. Iako Kubernetes i Borg tehnički nisu isti projekt, nego dva odvojena ipak je arhitektura i način rada samog Kubernetes-a baziran na Borg-u. („Kubernetes“, 2025). Važno je napomenuti da se inicijalni Borg razvio da radi orkestraciju ogromnog broja kontejnera u Google-ovoj infrastrukturi. S obzirom da je Kubernetes platforma bazirana na Borgu primjenjuje se ista logika. Naime Kubernetes se koristi kada imamo ogromnu količinu različitih mikroservisa i aplikacija koje se trebaju simultano pokretati na zasebnim kontejnerima. Naravno postoje i jednostavnije implementacije Kubernetes-a uz pomoć Docker kontejnera (npr. Minikube) koje će se prikazati kasnije u sklopu praktičnog dijela, međutim takve se implementacije najčešće koriste za neke jednostavne projekte koji se pokreću na vlastitom računalu. S obzirom da se Kubernetes najčešće koristi za orkestraciju veće količine kontejnera, gdje se mogu dostizati i brojke od 10-100 tisuća kontejnera implementacije poput one koje će biti prikazane u ovom radu ne primjenjuju se u nekim ozbiljnim okruženjima gdje se radi o većoj količini kontejnera. (Dua, 2024) 
 Sada možemo prijeći na definiranje osnovnih koncepata unutar Kubernetes platforme.
 
-## Osnovni koncepti i komponente
+### 2.1.2. Osnovni koncepti i komponente
 
 U ovom poglavlju ćemo pojasniti osnovne koncepte Kubernetes platforme, a više o tome kako oni funkcioniraju međusobno u poglavlju arhitekure same platforme. 
 U svojoj osnovi Kubernetes predstavlja sustav koji spaja virtualna ili fizička računala i brine se o njihovoj organizaciji. Kao takav spaja računala u klastere i služi kao platforma za orkestraciju i raspored rada sa tim klasterima. Jedan klaster računala predstavlja skup računala spojenih u jednu funkcionalnu jedinicu. Dakle razna računala su spojena u jedan sustav te obavljaju neki posao unutar njega. Klasteri su obično spojeni jedni sa drugima uz pomoć brze lokalne internetske mreže da bi postigli bolje performanse. Kao što možemo pretpostaviti većina klastera koja se koristi se sastoji od istog hardvera i operacijskog sustava. Prema tome možemo zaključiti da svaka jedinka klastera može obavljati jednak posao te da se ono što želimo pokrenuti može pokrenuti na bilo kojem računalu unutar klastera. Jedno računalo spojeno u klaster se također naziva i čvor (eng. Node). Svaki se klaster sastoji od više čvorova, dok jedan od tih čvorova predstavlja glavni čvor, odnosno kontrolnu ravan (eng. Control Plane) koji upravlja tim klasterom. Osim toga u određenom klasteru se može nalaziti više radnih čvorova. Dakle klaster se može sastojati samo od kontrolnog čvora kojima se po potrebi dodaje više radnih čvorova ovisno o količini posla koju želimo obrađivati klasterom. Svaki čvor predstavlja jedno fizičko/virtualno računalo na koje se zatim raspoređuju poslovi. Također svaki sadržava kubelet i kube-proxy. Kubelet se koristi za usklađivanje čvora sa kontrolnom ravni klastera, a kube-proxy za komunikaciju sa mrežom (Kubernetes Components, 2025).  Na tim radnim čvorovima se obavlja pokretanje tzv. pod-ova. Pod predstavlja najnižu jedinicu izvršavanja u Kubernetes-u. Služi za pokretanje kontejnera te ih može biti jedan ili više po jednom pod-u. Na sljedećoj slici možemo vidjeti vizualizaciju komponenata Kubernetes-a. (Cluster Architecture, 2024).
@@ -16,7 +16,7 @@ Na slici vidimo odnose do sada navedenih komponenti klastera uključujući i kom
 
 
 
-## Arhitektura Kubernetes-a
+### 2.1.3. Arhitektura Kubernetes-a
 
 Kubernetes funkcionira kao složeni sustav za upravljanje kontejnerima koji automatizira procese pokretanja, raspoređivanja i održavanja aplikacija u distribuiranom okruženju. Njegova osnovna uloga je omogućiti pouzdano izvršavanje aplikacija unutar klastera, bez potrebe za ručnim upravljanjem svakim pojedinim kontejnerom. Prikaz arhitekture kubernetesa je prikazana na slici 1.
 
@@ -27,7 +27,7 @@ Drugi dio Kubernetes arhitekture čine radni čvorovi, koji su zaduženi za stva
 Ovakva podjela arhitekture omogućuje visoku razinu automatizacije, skalabilnosti i otpornosti sustava. Kubernetes neprekidno nadzire stanje klastera te u slučaju kvara automatski reagira, čime se osigurava pouzdan i stabilan rad aplikacija.
 
 
-## Način rada i raspored kontejnera
+### 2.1.4. Način rada i raspored kontejnera
 
 Način rada Kubernetes sustava temelji se na konceptu željenog stanja sustava, gdje korisnik definira kako aplikacija treba izgledati i funkcionirati, dok Kubernetes samostalno upravlja svim koracima potrebnima da se to stanje postigne i održi. Umjesto da korisnik samostalno upravljanja pojedinim kontejnerima, on opisuje željeni broj instanci, potrebne resurse i konfiguraciju aplikacije.
 
@@ -36,14 +36,14 @@ Proces započinje slanjem zahtjeva prema API poslužitelju, primjerice prilikom 
 Raspored kontejnera unutar klastera omogućuje ravnomjernu raspodjelu opterećenja i učinkovito korištenje resursa. Po potrebi, Kubernetes može dinamički povećavati ili smanjivati broj podova, čime se aplikacije prilagođavaju promjenama u opterećenju sustava.
 
 
-## Prednosti i nedostaci korištenja Kubernetes-a
+### 2.1.5. Prednosti i nedostaci korištenja Kubernetes-a
 
 Kubernetes uz brojne prednosti, njegovo korištenje donosi i određene izazove koje je važno uzeti u obzir. mJedna od glavnih prednosti Kubernetes-a je automatizirano upravljanje aplikacijama. Sustav samostalno brine o pokretanju, zaustavljanju i ponovnom pokretanju kontejnera, čime se smanjuje potreba za ručnim intervencijama administratora. Time se povećava stabilnost i pouzdanost aplikacija. Isto tako omogućuje visoku dostupnost aplikacija. U slučaju kvara čvora ili pojedinog kontejnera, sustav automatski pokreće nove podove na dostupnim resursima, čime se osigurava neprekidan rad usluga. Ovakav mehanizam značajno smanjuje vrijeme nedostupnosti sustava. Još jedna važna prednost je skalabilnost. Kubernetes omogućuje jednostavno povećavanje ili smanjivanje broja instanci aplikacija, bilo ručno ili automatski, ovisno o opterećenju sustava. Time se resursi koriste učinkovitije. Korištenjem kontejnera, Kubernetes osigurava prenosivost aplikacija. Aplikacije se mogu pokretati u različitim okruženjima, poput lokalnih sustava, privatnih ili javnih oblaka, bez značajnih izmjena konfiguracije. To olakšava razvoj, testiranje i produkciju aplikacija.
 
 Unatoč brojnim prednostima, Kubernetes ima i određene nedostatke. Jedan od glavnih izazova je složenost sustava. Arhitektura klastera i veliki broj komponenti zahtijevaju dodatno znanje i iskustvo, što može predstavljati prepreku za manje timove ili početnike. Postavljanje i održavanje Kubernetes klastera može biti vremenski i tehnički zahtjevno. Administracija sustava uključuje konfiguraciju mreže, sigurnosti, pohrane podataka i nadzora, što povećava složenost upravljanja infrastrukturom. Također, Kubernetes može dovesti do povećanog troška resursa, osobito kod manjih aplikacija. U takvim slučajevima, korištenje Kubernetes-a može biti nepotrebno složeno u odnosu na jednostavnija rješenja. Na kraju, zbog velikog broja mogućnosti i konfiguracija, postoji rizik od pogrešnih postavki, koje mogu utjecati na sigurnost ili performanse sustava ako se ne upravlja pažljivo.
 
 
-# Sigurnosni aspekt Kubernetes-a
+## 2.2. Sigurnosni aspekt Kubernetes-a
 
 Sigurnost je jedan od temeljnih aspekata Kubernetes arhitekture, čiji je cilj zaštititi klaster, podatke i aplikacije kroz višeslojni pristup. Kubernetes se temelji na cloud-native paradigmi, što znači da kombinira sigurnosne mehanizme na razinama infrastrukture, mreže i aplikacije. Osnovni koncepti uključuju autentifikaciju, autorizaciju, kontrolu mrežnog prometa, enkripciju podataka te nadzor aktivnosti unutar klastera (Kubernetes Documentation, 2024).
 
@@ -56,3 +56,13 @@ Dodatnu razinu sigurnosti osigurava sustav Pod Security Standards (PSS) i Pod Se
 Za zaštitu povjerljivih podataka koristi se Secret API, koji omogućuje sigurno pohranjivanje osjetljivih informacija poput lozinki, API ključeva i certifikata. Preporučuje se enkripcija tajni u etcd bazi te stroga kontrola pristupa pomoću RBAC-a. Osim toga, tajne se ne bi smjele pohranjivati u običnim YAML datotekama ili dijeliti putem repozitorija, već koristiti mehanizme enkripcije i kontrolirane distribucije (Kubernetes Documentation, 2024).
 
 Sve navedene sigurnosne komponente zajedno čine integrirani okvir za zaštitu cloud-native okruženja. Kubernetes kroz ove mehanizme osigurava pouzdanost, otpornost i povjerljivost podataka, čime se značajno smanjuje rizik od sigurnosnih incidenata u dinamičnim i distribuiranim sustavima.
+
+## 2.3. Alati za skeniranje i procjenu ranjivosti
+Sigurnost Kubernetes okuženja ovisi o redovitom nadzoru i skeniranju mogućih ranjivosti koje se mogu pojaviti u različitim komponentama sustava. Budući da se Kubernetes sastoji od velikog broja međusobno povezanih elemenata, ručna analiza sigurnosti je neučinkovita i sklona pogreškama. Zbog toga se koriste specijalizirani alati koji automatizirano provjeravaju različite aspekte sigurnosti te pomažu u prepoznavanju i ublažavanju rizika. Najčešće korišteni alati za skeniranje ranjivosti u Kubernetes okruženju su Trivy, kube-bench i Kubescape, koji zajedno pokrivaju različite razine sigurnosne provjere.
+
+Trivy je alat koji razvija tvrtka Aqua Security, a koristi se za skeniranje ranjivosti u kontejnerskim slikama, repozitorijima, datotekama i Kubernetes klasterima. Njegova glavna funkcionalnost je identifikacija poznatih sigurnosnih propusta u paketima i ovisnostima koje se nalaze unutar kontejnera. Trivy se oslanja na baze podataka te sigurnosne izvore koji se redovito ažuriraju. Njegove glavne prednosti su jednostavnost korištenja, širok raspon podržanih ciljeva te česta ažuriranja baze podataka ranjivosti. Dok s druge strane kao nedostatak alata ističe se sporija  analiza većih slika.
+
+Kube-bench je alat koji provjerava usklađenost Kubernetes instalacije sa sigurnosnim preporukama definiranima u CIS Kubernetes Benchmark smjernicama .Ove smjernice sadrže niz sigurnosnih kontrola i najboljih praksi koje bi svaka Kubernetes instalacija trebala zadovoljiti kako bi se smanjila mogućnost kompromitacije sustava.Kube-bench automatski pokreće testove prema CIS standardu i rezultate prikazuje u obliku PASS/FAIL ispita, što administratorima omogućuje brzo prepoznavanje dijelova sustava koji ne zadovoljavaju preporučene sigurnosne postavke.
+
+Kubescape je alat također razvijen u okviru Aqua Security ekosustva, koji kombinira analizu Alat koristi okvire kao što su NSA Kubernetes Hardening Guide i MITRE ATT&CK for Containers te prepoznaje nesigurne prakse poput neograničenih mrežnih pravila, javno dostupnih servisa ili pohrane tajni bez enkripcije. Prednost Kubescapea je njegova sposobnost pružanja detaljnih izvještaja koji sadrže opis problema, razinu rizika i prijedloge rješenja, dok je glavni nedostatak veća složenost i potreba za dodatnim resursima kod skeniranja većih klastera.
+ 
