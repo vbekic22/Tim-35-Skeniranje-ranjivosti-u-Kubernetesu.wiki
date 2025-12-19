@@ -15,13 +15,21 @@ Prije same instalacije Trivy alata bilo je potrebno osigurati da je na sustavu i
 
 Postupak instalacije započinje preuzimanjem odgovarajuće verzije Trivy alata sa službene dokumentacije. Za operacijski sustav Windows dostupna je arhiva u .zip formatu koja sadrži izvršnu datoteku trivy.exe. Nakon preuzimanja, arhiva se raspakira u odabrani direktorij na lokalnom računalu, primjerice C:\trivy.
 
+<p align="center">
 <img width="756" height="72" alt="SIS1" src="https://github.com/user-attachments/assets/42c38de6-9562-4925-8a85-52c7ca5591c0" />
+  <br>
+  <em>Slika 18. Provjera ispravnosti instalcije</em>
+</p>
 
 Kako bi se Trivy mogao pokretati iz bilo kojeg direktorija u naredbenom retku, potrebno je dodati putanju do raspakirane datoteke u PATH varijablu okruženja. Na taj način omogućuje se jednostavno korištenje alata bez potrebe za upisivanjem pune putanje do izvršne datoteke. Nakon dodavanja direktorija u PATH varijablu, promjene se primjenjuju ponovnim pokretanjem Command Prompt ili PowerShell prozora.
 
 Nakon završetka instalacije, ispravnost instalacije provjerava se pokretanjem naredbe trivy version u naredbenom retku. Ako je instalacija uspješno provedena, naredba ispisuje verziju Trivy alata čime se potvrđuje da je alat pravilno instaliran i spreman za korištenje.
 
-![SIS2](https://github.com/user-attachments/assets/2e4f3efd-166a-461d-a2ac-e53322f942f5)
+<p align="center">
+  ![SIS2](https://github.com/user-attachments/assets/2e4f3efd-166a-461d-a2ac-e53322f942f5)
+  <br>
+  <em>Slika 18. Provjera ispravnosti instalcije</em>
+</p>
 
 U nastavku praktičnog dijela rada Trivy se koristi isključivo za skeniranje Docker slika frontend i backend aplikacije. Analizom se identificiraju sigurnosne ranjivosti različitih razina ozbiljnosti, uključujući LOW, MEDIUM, HIGH i CRITICAL, što omogućuje jasnu usporedbu sigurnosnog stanja kontejnerskih slika prije i nakon uvođenja namjernih ranjivosti. Na taj način Trivy predstavlja temeljni alat za procjenu sigurnosti kontejnerskih slika u okviru ovoga rada.
 
