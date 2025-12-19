@@ -139,17 +139,51 @@ Prvi korak jačanja sigurnosti odnosio se na ažuriranje kontejnerskih slika na 
 
 Ažuriranjem kontejnerskih slika uklonjen je velik broj poznatih sigurnosnih ranjivosti (CVE-ova) prisutnih u starijim verzijama softvera. Također, korištenje aktivno održavanih _LTS_ verzija osigurava redovita sigurnosna ažuriranja i dugoročnu podršku. Sličan pristup primijenjen je i na bazu podataka, gdje je _MongoDB_ slika ažurirana s verzije 4.0 na verziju 7.0, čime su uklonjeni poznati kritični sigurnosni propusti prisutni u starijem izdanju. Prikaz promjene _MongoDB_ slike prikazan je u nastavku na slici XX.
 
-Sljedeći korak odnosio se na implementaciju _RBAC_ mehanizma u skladu s principom najmanjih privilegija. Za svaki dio aplikacije (backend, frontend i MongoDB) definiran je zaseban _ServiceAccount_, čime je izbjegnuto korištenje defaultnog _ServiceAccount-a_ s potencijalno preširokim dozvolama. Backend aplikaciji dodijeljena je posebna _Role_ s minimalnim potrebnim ovlastima, konkretno dozvolom za čitanje Kubernetes _secret_ resursa potrebnih za dohvat _JWT_ tajne. Ovaj _Role_ je zatim povezana s backend _ServiceAccount-om_ pomoću _RoleBinding-a_.
+<p align="center">
+  <img width="338" height="88" alt="image_2025-12-19_12-07-47" src="https://github.com/user-attachments/assets/52a4cc8e-d0a7-4462-9a3d-667ea3e740f7" />
+  <br>
+  <em>Slika xx. Ažuriranje stare verzije slike mongoDB</em>
+</p>
 
-Frontend i MongoDB podovi nemaju dodijeljene dodatne Role ili dozvole jer ne komuniciraju s Kubernetes API-jem, čime se dodatno smanjuje rizik od zloupotrebe u slučaju kompromitacije pojedinog pod-a. Ovakav RBAC model značajno ograničava potencijalne posljedice napada i sprječava neovlašten pristup resursima unutar namespace-a.
+Sljedeći korak odnosio se na implementaciju _RBAC_ mehanizma u skladu s principom najmanjih privilegija. Za svaki dio aplikacije (backend, frontend i MongoDB) definiran je zaseban _ServiceAccount_, čime je izbjegnuto korištenje defaultnog _ServiceAccount-a_ s potencijalno preširokim dozvolama (svaki dio je isti, tako da se neće svaki zasebno prikazivati). Backend aplikaciji dodijeljena je posebna _Role_ s minimalnim potrebnim ovlastima, konkretno dozvolom za čitanje Kubernetes _secret_ resursa potrebnih za dohvat _JWT_ tajne. Ovaj _Role_ je zatim povezana s backend _ServiceAccount-om_ pomoću _RoleBinding-a_. Frontend i MongoDB podovi nemaju dodijeljene dodatne Role ili dozvole jer ne komuniciraju s Kubernetes API-jem, čime se dodatno smanjuje rizik od zloupotrebe u slučaju kompromitacije pojedinog pod-a. Ovakav RBAC model značajno ograničava potencijalne posljedice napada i sprječava neovlašten pristup resursima unutar namespace-a. U nastavku je prikazan RBAC konfiguracija na slici xx.
 
-U svrhu dodatne izolacije i kontrole mrežnog prometa implementirane su _NetworkPolicy_ konfiguracije. Prvo je definirana _default deny_ politika koja blokira sav ulazni i izlazni promet između pod-ova unutar namespace-a, čime je onemogućena implicitna komunikacija između servisa. Nakon toga su definirane eksplicitne dozvole za nužne mrežne tokove: promet s Ingress controllera prema frontend pod-ovima, komunikacija između frontend i backend servisa te komunikacija između backend servisa i MongoDB baze podataka.
+<p align="center">
+  <img width="568" height="1402" alt="image_2025-12-19_12-11-43" src="https://github.com/user-attachments/assets/1e960316-53d6-4b5c-9acc-5a30f171a5cc" />
+  <br>
+  <em>Slika xx. Postavljanje RBAC konfiguracija</em>
+</p>
 
-Na ovaj način postignuta je mikrosegmentacija mreže unutar klastera, čime se sprječava lateralno kretanje napadača u slučaju kompromitacije jednog od servisa. _NetworkPolicy_ konfiguracije osiguravaju da svaki servis može komunicirati isključivo s onim komponentama koje su mu nužno potrebne za ispravan rad aplikacije.
+U svrhu dodatne izolacije i kontrole mrežnog prometa implementirane su _NetworkPolicy_ konfiguracije. Prvo je definirana _default deny_ politika koja blokira sav ulazni i izlazni promet između pod-ova unutar namespace-a, čime je onemogućena implicitna komunikacija između servisa, kasnije prikazano na slici xx). Nakon toga su definirane eksplicitne dozvole za nužne mrežne tokove: promet s Ingress controllera prema frontend pod-ovima, komunikacija između frontend i backend servisa te komunikacija između backend servisa i MongoDB baze podataka. Što je prikazano u nastavku na slikama xx i xx.
+
+<p align="center">
+  <img width="494" height="1011" alt="image_2025-12-19_12-13-46" src="https://github.com/user-attachments/assets/042a98d5-c48f-41d6-aa90-27104db779f6" />
+  <br>
+  <em>Slika xx. Definirana _default deny_ politika koja blokira sav ulazni i izlazni promet između pod-ova</em>
+</p>
+
+<p align="center">
+  <img width="536" height="1408" alt="image_2025-12-19_12-13-57" src="https://github.com/user-attachments/assets/7f5ba46b-03bc-44ea-a5f4-835e93b0f64f" />
+  <br>
+  <em>Slika xx. Prikaz definiranih eksplicitnih dozvola za nužne mrežne tokove</em>
+</p>
+
+Na ovaj način postignuta je mikro segmentacija mreže unutar klastera, čime se sprječava kretanje napadača u slučaju kompromitacije jednog od servisa. _NetworkPolicy_ konfiguracije osiguravaju da svaki servis može komunicirati isključivo s onim komponentama koje su mu nužno potrebne za ispravan rad aplikacije.
 
 Posljednji korak jačanja sigurnosti odnosio se na implementaciju _PSA_ mehanizma. Na razini _namespace-a_ postavljene su oznake koje nameću korištenje _restricted_ sigurnosnog profila. Time Kubernetes automatski provjerava i blokira pokretanje pod-ova koji ne zadovoljavaju stroge sigurnosne zahtjeve, poput zabrane izvršavanja kao root korisnik, onemogućavanja eskalacije privilegija, uklanjanja svih Linux capabilities te korištenja defaultnog _seccomp profila_.
 
-Kako bi se zadovoljili zahtjevi restricted profila, u deployment konfiguracijama za backend, frontend i MongoDB dodani su odgovarajući _securityContext_ parametri. Pod-ovi se izvršavaju kao ne-root korisnici s eksplicitno definiranim UID-ovima, onemogućene su privilegirane operacije, a pristup root filesystem-u je ograničen u mjeri u kojoj to funkcionalnost aplikacije dopušta. Ove mjere značajno smanjuju mogućnost eskalacije privilegija i potencijalnog kompromitiranja host sustava.
+<p align="center">
+  <img width="701" height="343" alt="image_2025-12-19_12-17-23" src="https://github.com/user-attachments/assets/9364bb4a-2cb2-4daa-acd6-4b5a28ef6f3b" />
+  <br>
+  <em>Slika xx. Prikaz definiranih eksplicitnih dozvola za nužne mrežne tokove</em>
+</p>
+
+Kako bi se zadovoljili zahtjevi restricted profila, u deployment konfiguracijama za backend, frontend i MongoDB dodani su odgovarajući _securityContext_ parametri. Pod-ovi se izvršavaju kao ne-root korisnici s eksplicitno definiranim UID-ovima, onemogućene su privilegirane operacije, a pristup root filesystem-u je ograničen u mjeri u kojoj to funkcionalnost aplikacije dopušta, prikazano kasnije u nastavku na slici xx, u deploymentu su iste promjene tako da će se samo jedna prikazati. Ove mjere značajno smanjuju mogućnost eskalacije privilegija i potencijalnog kompromitiranja host sustava.
+
+<p align="center">
+  <img width="660" height="1100" alt="image_2025-12-19_12-19-26" src="https://github.com/user-attachments/assets/d4231bdd-f952-4a47-9bce-22e98a10aa26" />
+  <br>
+  <em>Slika xx. Prikaz definiranih eksplicitnih dozvola za nužne mrežne tokove</em>
+</p>
 
 Primjenom navedenih sigurnosnih mjera uspješno su ispunjeni svi zahtjevi zadatka koji se odnose na primjenu sigurnosnih best practices u Kubernetes okruženju. Rezultirajuća konfiguracija predstavlja ojačanu i sigurnu verziju aplikacije Chatty, koja je znatno otpornija na poznate napade i pogrešne konfiguracije u odnosu na ranije predstavljenu ranjivu implementaciju. Ovakav pristup jasno demonstrira važnost pravilne konfiguracije Kubernetes resursa te pruža kvalitetnu osnovu za usporednu analizu sigurnih i nesigurnih sustava u nastavku rada.
 
