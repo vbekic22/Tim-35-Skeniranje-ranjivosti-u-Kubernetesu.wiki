@@ -46,10 +46,12 @@ Prvi korak uvođenja ranjivosti odnosio se na namjerno korištenje zastarjelih v
 
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/71418c7c-9717-4a01-806d-26b797436cc5" width="715" height="187" alt="Slika 19"/>
+  <img width="729" height="1306" alt="image_2025-12-19_11-30-13" src="https://github.com/user-attachments/assets/47fccf1f-06db-436a-b6db-623ffd1f4cf1" />
   <br>
   <em>Slika 18. Uvođenje starijih verzija slika u frontend/Dockerfile</em>
 </p>
+
+
 
 
 Takav pristup značajno povećava sigurnosni rizik jer starije verzije softvera sadrže poznate ranjivosti (CVE-ove) koje su u novijim izdanjima već „zakrpane“. Osim toga, korištenje _Debian_-baziranih slika umjesto minimalnih _alpine_ slika dodatno povećava površinu napada zbog većeg broja instaliranih paketa. Sličan pristup primijenjen je i kod baze podataka, gdje je _MongoDB_ slika namjerno zaključana na verziju 4.0, koja je znatno starija i sadrži poznate kritične sigurnosne propuste. Time je stvoren realističan scenarij aplikacije koja koristi zastarjeli softver, što je čest problem u dugotrajno održavanim sustavima. Prikaz promjene slike možemo vidjeti u nastavku.
