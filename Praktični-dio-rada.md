@@ -34,9 +34,9 @@ U nastavku praktičnog dijela rada Trivy se koristi isključivo za skeniranje Do
 
 ## 3.5. Uvođenje ranjivosti u sustav
 
-U ovom dijelu rada fokus je stavljen na namjerno uvođenje sigurnosnih ranjivosti unutar Kubernetes okruženja, s ciljem demonstracije tipičnih pogrešnih konfiguracija koje se često pojavljuju u stvarnim sustavima. Takav pristup omogućuje jasniji uvid u posljedice loših sigurnosnih odluka te služi kao kvalitetna osnova za kasniju analizu i skeniranje ranjivosti pomoću sigurnosnih alata. Zadatak je zahtijevao namjerno pogrešno konfiguriranje određenih aspekata sustava, uključujući korištenje zastarjelih kontejnerskih slika, pokretanje kontejnera s povišenim privilegijama (ili kao root), izlaganje nepotrebnih servisa i portova te onemogućavanje ili pogrešnu konfiguraciju sigurnosnih politika kao što su RBAC i mrežne politike. Ove promjene su rezultirale u značajno povećanom broju ranjivosti u odnosu na originalnu implementaciju aplikacije Chatty, što nam omogućuje bolje razumijevanje kako pogrešne konfiguracije mogu ugroziti sigurnost Kubernetes klastera. U nastavku ćemo opisati svaku uvedenu ranjivost, uz primjere promjene.
+U ovom dijelu rada fokus je stavljen na namjerno uvođenje sigurnosnih ranjivosti unutar Kubernetes okruženja, s ciljem demonstracije pogrešnih konfiguracija. Takav pristup omogućuje jasniji uvid u posljedice loših sigurnosnih odluka te služi kao osnova za kasniju analizu i skeniranje ranjivosti pomoću sigurnosnih alata. Zadatak je zahtijevao namjerno pogrešno konfiguriranje određenih aspekata sustava, uključujući korištenje zastarjelih kontejnerskih slika, pokretanje kontejnera s povišenim privilegijama (ili kao root), izlaganje nepotrebnih servisa i portova te onemogućavanje ili pogrešnu konfiguraciju sigurnosnih politika kao što su RBAC i mrežne politike. Ove promjene su rezultirale u značajno povećanom broju ranjivosti u odnosu na originalnu implementaciju aplikacije Chatty, što nam omogućuje bolje razumijevanje kako pogrešne konfiguracije mogu ugroziti sigurnost Kubernetes klastera. U nastavku ćemo opisati svaku uvedenu ranjivost, uz primjere promjene.
 
-Prvi korak uvođenja ranjivosti odnosio se na namjerno korištenje zastarjelih verzija kontejnerskih slika. U Dockerfile konfiguracijama za backend i frontend dio aplikacije, umjesto novijih i sigurnijih verzija, korištene su starije verzije Node.js i Nginx slika. Konkretno, Node.js verzija 16 zamijenila je prethodno korištenu verziju 18, dok je za frontend produkcijsku fazu korištena zastarjela verzija Nginx 1.16. U nastavku možemo vidjeti promjene u backend-u na slici 17, i frontend-a na slici 18.
+Prvi korak uvođenja ranjivosti odnosio se na namjerno korištenje zastarjelih verzija kontejnerskih slika. U Dockerfile konfiguracijama za backend i frontend dio aplikacije, umjesto novijih i sigurnijih verzija, korištene su starije verzije _Node.js_ i _Nginx_ slika. Konkretno, _Node.js_ verzija 16 zamijenila je prethodno korištenu verziju 18-alpine, dok je za frontend produkcijsku fazu korištena zastarjela verzija _Nginx_ 1.16. U nastavku možemo vidjeti promjene u backend-u na slici 17, i frontend-a na slici 18.
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/71418c7c-9717-4a01-806d-26b797436cc5" width="715" height="187" alt="Slika 19"/>
@@ -52,9 +52,7 @@ Prvi korak uvođenja ranjivosti odnosio se na namjerno korištenje zastarjelih v
 </p>
 
 
-Takav pristup značajno povećava sigurnosni rizik jer starije verzije softvera često sadrže poznate ranjivosti (CVE-ove) koje su u novijim izdanjima već „zakrpane“. Osim toga, korištenje Debian-baziranih slika umjesto minimalnih Alpine slika dodatno povećava površinu napada zbog većeg broja instaliranih paketa. Sličan pristup primijenjen je i kod baze podataka, gdje je MongoDB slika namjerno zaključana na verziju 4.0, koja je znatno starija i sadrži poznate kritične sigurnosne propuste. Time je stvoren realističan scenarij aplikacije koja koristi zastarjeli softver, što je čest problem u dugotrajno održavanim sustavima. Prikaz možemo vidjeti u nastavku
-
-
+Takav pristup značajno povećava sigurnosni rizik jer starije verzije softvera sadrže poznate ranjivosti (CVE-ove) koje su u novijim izdanjima već „zakrpane“. Osim toga, korištenje _Debian_-baziranih slika umjesto minimalnih _alpine_ slika dodatno povećava površinu napada zbog većeg broja instaliranih paketa. Sličan pristup primijenjen je i kod baze podataka, gdje je _MongoDB_ slika namjerno zaključana na verziju 4.0, koja je znatno starija i sadrži poznate kritične sigurnosne propuste. Time je stvoren realističan scenarij aplikacije koja koristi zastarjeli softver, što je čest problem u dugotrajno održavanim sustavima. Prikaz promjene slike možemo vidjeti u nastavku.
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/71418c7c-9717-4a01-806d-26b797436cc5" width="715" height="187" alt="Slika 19"/>
@@ -62,29 +60,26 @@ Takav pristup značajno povećava sigurnosni rizik jer starije verzije softvera 
   <em>Slika 19. Uvođenje starijih verzija slika za MongoDB</em>
 </p>
 
-
-
-
-Sljedeći korak bio je uvođenje ranjivosti kroz nesigurne runtime konfiguracije. U Dockerfile-ovima je uklonjena praksa kreiranja korisnika s ograničenim privilegijama, čime su kontejneri ostavljeni da se izvršavaju kao root korisnik, što je prikazano u nastavku na slici 20. Takva konfiguracija predstavlja značajan sigurnosni rizik jer potencijalni napadač, u slučaju kompromitacije aplikacije, dobiva root pristup unutar kontejnera. Dodatno, u Kubernetes deployment .yaml datotekama je definiran securityContext s postavkom runAsUser: 0, čime se potvrđuje izvršavanje pod-ova s root privilegijama. Također su omogućene eskalacije privilegija, dopušten je upis u root filesystem te su dodijeljene sve Linux capabilities, bez ikakvog ograničavanja, što je prikazano na slici 21. Ovakva konfiguracija predstavlja primjer izrazito nesigurne prakse koja može dovesti do potpunog preuzimanja kontrole nad kontejnerom, a u određenim slučajevima i nad samim čvorom klastera.
+Sljedeći korak bio je uvođenje ranjivosti kroz nesigurne _runtime_ konfiguracije. U Dockerfile-ovima je uklonjena praksa kreiranja korisnika s ograničenim privilegijama, čime su kontejneri ostavljeni da se izvršavaju kao root korisnik, što je prikazano u nastavku na slici 20. Takva konfiguracija predstavlja značajan sigurnosni rizik jer potencijalni napadač, u slučaju kompromitacije aplikacije, dobiva root pristup unutar kontejnera. Dodatno, u Kubernetes deployment _.yaml_ datotekama je definiran _securityContext_ s postavkom _runAsUser: 0_, čime se potvrđuje izvršavanje pod-ova s root privilegijama. Također su omogućene eskalacije privilegija, dopušten je upis u root filesystem te su dodijeljene sve Linux capabilities, bez ikakvog ograničavanja, što je prikazano na slici 21. Ovakva konfiguracija predstavlja primjer izrazito nesigurne prakse koja može dovesti do potpunog preuzimanja kontrole nad kontejnerom, a u određenim slučajevima i nad samim čvorom klastera.
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/c0c17b2a-6820-422d-9954-dab3d86cfb51" width="1009" height="772" alt="Slika 20"/>
   <br>
-  <em>Slika 20. Uklonjena praksa kreiranja korisnika s ograničenim privilegijama i pokretanje kontejnera kao root</em>
+  <em>Slika 20. Uklonjena praksa kreiranja korisnika s ograničenim privilegijama</em>
 </p>
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/b914cba7-1ba2-4ffd-afa5-8861877262f2" width="655" height="961" alt="Slika 21"/>
   <br>
-  <em>Slika 21. Izvršavanje pod-a s root privilegijama, eskalacije privilegija</em>
+  <em>Slika 21. Izvršavanje pod-a s root privilegijama, eskalacije privilegija, Linux capabilities</em>
 </p>
 
-Još jedna od namjerno uvedenih ranjivosti odnosi se i na izlaganje nepotrebnih portova. Backend dio aplikacije konfiguriran je tako da, uz standardni aplikacijski port, izlaže i dodatni debug port koji se koristi za Node.js inspector, prikazano u nastavku na slici 22. Takvi portovi nikada ne bi smjeli biti dostupni u produkcijskom okruženju jer mogu omogućiti neovlašteno „zavirivanje“ i debugiranje aplikacije te curenje osjetljivih informacija. Osim toga, u početnim konfiguracijama baze podataka korištene su slabe i lako pogodite vjerodajnice (username i password) koje su zapisane u otvorenom tekstu unutar YAML datoteka, u nastavku prikazano na slici 23. Izostavljanjem korištenja Kubernetes Secrets mehanizma dodatno naglašava sigurnosni propust i predstavlja čestu grešku u loše dizajniranim sustavima.
+Još jedna od namjerno uvedenih ranjivosti odnosi se i na izlaganje nepotrebnih portova. Backend dio aplikacije konfiguriran je tako da, uz standardni aplikacijski port, izlaže i dodatne debug port koji se koristi za _Node.js inspector_ te mongoDB port koji omogučava pregled cijele baze, prikazano u nastavku na slici 22. Takvi portovi nikada ne bi smjeli biti dostupni u produkcijskom okruženju jer mogu omogućiti neovlašteno „zavirivanje“ i debugiranje aplikacije te curenje osjetljivih informacija. Osim toga, u početnim konfiguracijama baze podataka korištene su slabe i lako pogodite vjerodajnice (korisničko ime i lozinka) koje su zapisane u otvorenom tekstu unutar _.yaml_ datoteka, u nastavku prikazano na slici 23. Izostavljanjem korištenja Kubernetes _secrets_ mehanizma dodatno naglašava sigurnosni propust i predstavlja čestu grešku u loše dizajniranim sustavima.
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/46f0c5ee-d88f-40f9-9566-6c4595815357" width="384" height="145" alt="Slika 22"/>
   <br>
-  <em>Slika 22. Dodan debug port koje je izložen</em>
+  <em>Slika 22. Dodani debug i mongoDB portovi koji su izloženi</em>
 </p>
 
 <p align="center">
@@ -93,7 +88,7 @@ Još jedna od namjerno uvedenih ranjivosti odnosi se i na izlaganje nepotrebnih 
   <em>Slika 23. Korištenje lako pogodivih vjerodajnica</em>
 </p>
 
-Posljednji segment namjernog uvođenja ranjivosti odnosi se na sigurnosne politike klastera. Kreirane su RBAC Role i ClusterRole konfiguracije koje omogućuju pristup svim API grupama, resursima i akcijama, prikazano u nastavku na slici 24. Takav pristup u potpunosti krši princip najmanjih privilegija i omogućuje potpunu kontrolu nad namespace-om, odnosno cijelim klasterom. Uz RBAC, uvedene su i namjerno loše konfigurirane mrežne politike. Jedna od NetworkPolicy konfiguracija dopušta sav ulazni i izlazni promet, čime se u potpunosti poništava svrha mrežne segmentacije, što možemo vidjeti u nastavku na slici 24. S druge strane, druga mrežna politika blokira sav promet prema određenim pod-ovima, što rezultira nefunkcionalnošću aplikacije. Oba primjera jasno demonstriraju kako pogrešno postavljene mrežne politike mogu ili potpuno ukloniti sigurnost ili onemogućiti rad aplikacije. 
+Posljednji dio namjernog uvođenja ranjivosti odnosi se na sigurnosne politike klastera. Kreirane su _RBAC Role_ i _ClusterRole_ konfiguracije koje omogućuju pristup svim API grupama, resursima i akcijama, prikazano u nastavku na slici 24. Takav pristup u potpunosti krši princip najmanjih privilegija i omogućuje potpunu kontrolu nad namespace-om, odnosno cijelim klasterom. Uz _RBAC_, uvedene su i namjerno loše konfigurirane mrežne politike. Jedna od _NetworkPolicy_ konfiguracija dopušta sav ulazni i izlazni promet, čime se u potpunosti poništava svrha mrežne segmentacije, što možemo vidjeti u nastavku na slici 24. S druge strane, druga mrežna politika blokira sav promet prema određenim pod-ovima, što rezultira nefunkcionalnošću aplikacije. Oba primjera jasno demonstriraju kako pogrešno postavljene mrežne politike mogu ili potpuno ukloniti sigurnost ili onemogućiti rad aplikacije. 
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/5219cc96-41ef-49b5-bb20-e036945fa87b" width="1278" height="686" alt="Slika 24"/>
@@ -115,7 +110,7 @@ Dodatno, kreiran je namespace s oznakama koje omogućuju pokretanje privilegiran
   <em>Slika 26. Kreiran namespace za omogućavanje pokretanje privilegiranih podova</em>
 </p>
 
-Namjernim uvođenjem navedenih ranjivosti stvoren je kontrolirani, ali realistično nesiguran Kubernetes sustav. Time su ispunjeni svi zahtjevi zadatka, a dobivena konfiguracija predstavlja kvalitetnu osnovu za daljnje poglavlje rada u kojem se provodi analiza i skeniranje sigurnosnih propusta pomoću alata. Ovakav pristup omogućuje jasnu usporedbu između sigurnih i nesigurnih konfiguracija te naglašava važnost pravilnog dizajna i održavanja Kubernetes okruženja.
+Namjernim uvođenjem navedenih ranjivosti stvoren je kontrolirani, ali realistično nesiguran Kubernetes sustav. Time su ispunjeni svi zahtjevi zadatka, a dobivena konfiguracija predstavlja kvalitetnu osnovu za daljnje poglavlje rada u kojem se provodi analiza i skeniranje sigurnosnih propusta pomoću predstavljenih alata. Ovakav pristup omogućuje jasnu usporedbu između sigurnih i nesigurnih konfiguracija te naglašava važnost pravilnog dizajna i održavanja Kubernetes okruženja.
 
 ## 3.6. Analiza sigurnosnog stanja nakon uvođenja ranjivosti
 
