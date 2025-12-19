@@ -26,7 +26,7 @@ Kako bi se Trivy mogao pokretati iz bilo kojeg direktorija u naredbenom retku, p
 Nakon završetka instalacije, ispravnost instalacije provjerava se pokretanjem naredbe trivy version u naredbenom retku. Ako je instalacija uspješno provedena, naredba ispisuje verziju Trivy alata čime se potvrđuje da je alat pravilno instaliran i spreman za korištenje.
 
 <p align="center">
-  ![SIS2](https://github.com/user-attachments/assets/2e4f3efd-166a-461d-a2ac-e53322f942f5)
+![SIS2](https://github.com/user-attachments/assets/b50c90f4-8526-486f-84e9-22a2d0dab4de)
   <br>
   <em>Slika 18. Provjera ispravnosti instalcije</em>
 </p>
