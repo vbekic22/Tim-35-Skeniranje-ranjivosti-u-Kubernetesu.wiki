@@ -39,14 +39,13 @@ U ovom dijelu rada fokus je stavljen na namjerno uvođenje sigurnosnih ranjivost
 Prvi korak uvođenja ranjivosti odnosio se na namjerno korištenje zastarjelih verzija kontejnerskih slika. U Dockerfile konfiguracijama za backend i frontend dio aplikacije, umjesto novijih i sigurnijih verzija, korištene su starije verzije _Node.js_ i _Nginx_ slika. Konkretno, _Node.js_ verzija 16 zamijenila je prethodno korištenu verziju 18-alpine, dok je za frontend produkcijsku fazu korištena zastarjela verzija _Nginx_ 1.16. U nastavku možemo vidjeti promjene u backend-u na slici 17, i frontend-a na slici 18.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/71418c7c-9717-4a01-806d-26b797436cc5" width="715" height="187" alt="Slika 19"/>
+  <img src="https://github.com/user-attachments/assets/a08b3842-6d2e-4659-80d3-b6e93176672c" width="715" height="187" alt="Slika 19"/>
   <br>
   <em>Slika 17. Uvođenje starijih verzija slika u backend/Dockerfile</em>
 </p>
 
-
 <p align="center">
-  <img width="729" height="1306" alt="image_2025-12-19_11-30-13" src="https://github.com/user-attachments/assets/47fccf1f-06db-436a-b6db-623ffd1f4cf1" />
+  <img width="729" height="1306" alt="slika 18" src="https://github.com/user-attachments/assets/47fccf1f-06db-436a-b6db-623ffd1f4cf1" />
   <br>
   <em>Slika 18. Uvođenje starijih verzija slika u frontend/Dockerfile</em>
 </p>
