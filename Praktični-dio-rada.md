@@ -541,5 +541,185 @@ Primjenom navedenih sigurnosnih mjera uspješno su ispunjeni svi zahtjevi zadatk
 ## 3.8.  Analiza sigurnosnog stanja nakon jačanja sustava
 
 ## 3.9. Skripta za automatsko pokretanje i skeniranje 
+U ovom dijelu smo pokrivali točku opisa projekta s kojom je bilo potrebno pokrenuti alate korištene za skeniranje ranjivosti tako da analiziraju automatski naš klaster te daju neku vrstu izvješća. S obzirom da je točka navela da se skripte generiraju u jeziku python, u tom smo programskom jeziku i razvili skriptu za pokretanje alata. Skripta je razvijena na način da poziva neke osnovne biblioteke koje zatim koristi da pokrene sve potrebne alate te parsira njihove izlaze u jedno kompaktno HTML izvješće. Skriptu možemo vidjeti na sljedećim programskim kodovima.
+
+<br>
+
+```python
+import subprocess
+import os
+import json
+from datetime import datetime
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+OUTPUT_DIR = os.path.join(BASE_DIR, "reports")
+RAW_DIR = os.path.join(OUTPUT_DIR, "raw")
+HTML_REPORT = os.path.join(OUTPUT_DIR, "k8s_vulnerability_report.html")
+
+os.makedirs(RAW_DIR, exist_ok=True)
+
+def run_command(command):
+    print(f"--- Pokrećem: {' '.join(command)} ---")
+    result = subprocess.run(command, capture_output=True)
+    stdout_text = result.stdout.decode("utf-8", errors="ignore")
+    stderr_text = result.stderr.decode("utf-8", errors="ignore")
+    if result.returncode != 0:
+        print(f"--- Greška: {stderr_text} ---")
+        return None
+    return stdout_text
+```
+<br>
+Na ovom programskom kodu možemo vidjeti početak skripte koji importa sve potrebne biblioteke i postavlja puteve gdje će se generirati biblioteke izlaza od alata koji će se koristiti za skeniranje klastera. Također tu vidimo glavnu funkciju za pokretanje komandi u komandnoj liniji putem pythona. Taj dio koda koristi python modul subprocess za izvršavanje komandi koje mu se proslijede. Nakon toga imamo programske funkcije za pomoć pri parsiranju iz alata Trivy i kube-bench koje možemo vidjeti na sljedećem programskom kodu.
+
+<br>
+```python
+# kube-bench parse
+def parse_kube_bench_failures(json_text):
+    data = json.loads(json_text)
+    output = ""
+
+    for control in data.get("Controls", []):
+        for test in control.get("tests", []):
+            for result in test.get("results", []):
+                if result.get("status") == "FAIL":
+                    output += (
+                        f"ID: {result.get('test_number')}\n"
+                        f"Severity: HIGH\n"
+                        f"Description: {result.get('test_desc')}\n"
+                        f"Remediation: {result.get('remediation')}\n"
+                        f"{'-'*60}\n"
+                    )
+
+    return output
+
+# trivy parse
+def format_trivy(json_text):
+    data = json.loads(json_text)
+    output = ""
+    for result in data.get("Results", []):
+        target = result.get("Target")
+        vulns = result.get("Vulnerabilities") or []
+        filtered = [
+            v for v in vulns
+            if v.get("Status") not in ("fixed", "will_not_fix")
+        ]
+        if not filtered:
+            continue
+
+        output += f"\nImage: {target}\n"
+        for v in filtered:
+            output += (
+                f" - {v.get('VulnerabilityID')} | {v.get('PkgName')} | "
+                f"Severity: {v.get('Severity')} | Status: {v.get('Status')}\n"
+            )
+
+    return output
+```
+<br>
+
+Ovdje vidimo programski kod koji služi za definiranje pomoćnih funkcija za pomoć pri parsiranju sirovih podataka koji izlaze u json formatu iz alata Trivy i kube-bench. Kao što vidimo prva funkcija traži sve FAIL-ove iz kube-bench alata te ih sve parsira u jedan veliki string koji sadrži sve failove koje su nađeni. Ovaj dio skripte osigurava da izlaz imamo u pregledom obliku kao što možemo vidjeti na sljedećoj slici.
+<br>
+<img width="531" height="428" alt="image" src="https://github.com/user-attachments/assets/d7253fe8-9585-4a0e-9d6b-550fbd592353" />
+<br>
+##### Slika 28 Prikaz parsiranog izlaza iz alata kube-bench
+<br>
+Nakon njega slijedi parsiranje izlaza alata Trivy, ali s obzirom da je taj alat vraćao ogroman broj vunerabilities-a koji su bili statusa fixed ili will_not_fix koji su bili irelevantni za ono što mi smatramo ranjivostima zato ovaj parser služi da ukloni sve takve rezultate i samo ispiše one ostale koji nemaju taj status, odnosno zapravo jesu ranjivosti naše aplikacije. Vidimo naposljetku ispis ranjivosti kao na sljedećoj slici. <br>
+
+<img width="612" height="812" alt="image" src="https://github.com/user-attachments/assets/a7d6deb2-bf6d-42cf-a64b-f347f9cba01e" />
+<br>
+##### Slika 29 Prikaz ranjivosti dobijenih parsiranjem izlaza iz alata Trivy
+<br>
+Nakon toga slijedi dio skripte koji je bio odgovoran za pokretanje naredbi alata za generiranje podataka o ranjivostima naše aplikacije.
+<br>
+
+```python
+if __name__ == "__main__":
+    sections = []
+    # kube-bench
+    kb_cmd = [
+        "docker", "run", "--rm",
+        "-e", "KUBECONFIG=/root/.kube/config",
+        "-v", os.path.join(os.path.expanduser("~"), ".kube") + ":/root/.kube",
+        "aquasec/kube-bench",
+        "--benchmark", "cis-1.23",
+        "--json"
+    ]
+    kb_json = run_command(kb_cmd)
+    if kb_json:
+        with open(os.path.join(RAW_DIR, "kube-bench.json"), "w", encoding="utf-8") as f:
+            f.write(kb_json)
+
+        sections.append(
+            ("kube-bench (FAIL findings)", parse_kube_bench_failures(kb_json))
+        )
+    # kube-hunter
+    run_command([
+        "kubectl", "apply", "-f",
+        "https://raw.githubusercontent.com/aquasecurity/kube-hunter/main/job.yaml"
+    ])
+    run_command([
+        "kubectl", "wait",
+        "--for=condition=complete",
+        "job/kube-hunter",
+        "--timeout=120s"
+    ])
+    kh_text = run_command(["kubectl", "logs", "job/kube-hunter"])
+    if kh_text:
+        with open(os.path.join(RAW_DIR, "kube-hunter.txt"), "w", encoding="utf-8") as f:
+            f.write(kh_text)
+        sections.append(("kube-hunter", kh_text))
+
+    # trivy backend i frontend
+    for name, image in [
+        ("trivy-backend", "krishna026/chat-app-backend-image:latest"),
+        ("trivy-frontend", "krishna026/chat-app-frontend-image:latest")
+    ]:
+        trivy_cmd = [
+            "docker", "run", "--rm",
+            "-v", "/var/run/docker.sock:/var/run/docker.sock",
+            "aquasec/trivy", "image",
+            "--format", "json",
+            image]
+        trivy_json = run_command(trivy_cmd)
+        if trivy_json:
+            with open(
+                os.path.join(RAW_DIR, f"{name}.json"),
+                "w",
+                encoding="utf-8"
+            ) as f:
+                f.write(trivy_json)
+            sections.append((name, format_trivy(trivy_json)))
+```
+<br>
+
+Kao što vidimo ovaj programski kod služi za slaganje parametara naredbi koji pokreću izvođenje alata za skeniranje. Kako vidimo najprije se pokreće alat kube bench koji poziva već postojeću sliku Docker koja mora biti predinstalirana na računalu korisnika da bi skripta ispravno radila. Ovaj način pokreće već opisano način pokretanja kube bench alata koji pokreće jedan Kubernetes job unutar kojeg se odrađuje analiza klastera. Na sličan način se pokreće i alat kube-hunter koji isto analiziranje radi na način da pokreće Kubernetes job i jedan kontejner u jednom pod-u koji traži klaster i radi analizu-odnosno napad na klaster. Ali prije toga skripta čeka da se taj job smatra gotovim da može pristupiti podacima analize. Zatim slijede komande za pokretanje Trivy alata. Također se pokreće docker kontejner koji provodi analizu. Na kraju se uz pomoć već objašnjene funkcije za parsiranje daje izlaz iz trivy alata u json obliku u sirovu datoteku. Ostaje nam jedino još prikazati izlaz skripte za kube-hunter alat koji možemo vidjeti na sljedećoj slici. <br>
+<img width="576" height="522" alt="image" src="https://github.com/user-attachments/assets/5216759b-6d2f-45fc-b2c1-a3a613e5cc2c" /> <br>
+##### Slika 30 Prikaz izlaza alata kube-hunter
+<br>
+Kao što vidimo kube-hunter alat nam bez nekog posebnog parsiranja od strane naše skripte već daje izlaz koji možemo lako vidjeti koji dio naše aplikacije ima ranjivosti prema ovome alatu.<br>
+Na kraju skripte još samo imamo generiranje sadržaja HTML izvješća za jednostavan pregled u bilo kojem pretraživaču. Možemo vidjeti na sljedećem programskom kodu.
+<br>
+
+```python
+html = "<html><head><title>K8s Scan Report</title></head><body>"
+    html += f"<h1>Kubernetes Vulnerability Report</h1>"
+    html += f"<p>Generated: {datetime.now()}</p>"
+
+    for title, content in sections:
+        html += f"<h2>{title}</h2><pre>{content}</pre>"
+
+    html += "</body></html>"
+
+    with open(HTML_REPORT, "w", encoding="utf-8") as f:
+        f.write(html)
+
+    print(f"[--- Izvješća generirana u '{OUTPUT_DIR}' ---")
+```
+<br>
+Kao što vidimo ovaj dio koda jednostavno stvara HTML datoteku ručno unutar skripte koja ima jednostavni naslov, datum kreiranja i izlaze sva tri alata korištena za skeniranje. Nakon pokretanja skripte naredbom python scanning_automatization.py unutar CMD-a i nakon završetka izvršavanja možemo vidjeti izlaz kao na sljedećoj slici.<br>
+
+<img width="945" height="274" alt="image" src="https://github.com/user-attachments/assets/cdc79abc-1160-4419-ad99-802b563d589e" />
+<br>
+##### Slika 31 Prikaz izlaza nakon pokretanja skripte za automatsko skeniranje <br>
 
 
