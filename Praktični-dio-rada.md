@@ -2,6 +2,120 @@
 
 ## 3.1. Instalacija i pokretanje Kubernetes klastera
 
+U ovom dijelu započinjemo našu implementaciju praktičnog dijela projekta gdje ćemo u početku prikazati na koji način se kreira i pokreće Kubernetes klaster na lokalnom računalu. Ovaj početni dio manje-više prati osnovnu stranicu za preuzimanje i pokretanje klastera na minikube-ovim službenim stranicama. (Minikube Start, 2025).
+Najprije započinjemo sa instalacijom minikube-a na lokalno računalo. S obzirom da su sva računala članova tima na operacijskom sustavu Windows radi jednostavnosti smo odabrali da se sve odvija na tom OS-u. S time i odabiremo opciju za instalaciju koju možemo vidjeti na sljedećoj slici.
+<br><br>
+<img width="765" height="479" alt="image" src="https://github.com/user-attachments/assets/f9740390-0bfc-490a-9453-729b6c5722fe" />
+##### Slika 1 Prikaz instalacije minikube-a
+<br>
+Nakon što smo preuzeli instalacijsku datoteku (ako smo odabrali tu opciju) pokreće se installer za minikube distribuciju. Installer samo predstavlja jednostavno click-through sučelje gdje samo potvrdimo lokaciju instalacije i odaberemo jezik. Nakon toga kao što vidimo na prethodnoj slici je potrebno pokrenuti PowerShell aplikaciju na računalu kao administrator sustava. Nakon pokretanja PowerShell-a kopiramo sljedeću naredbu unutar njega:
+<br><br>
+
+```javascript
+$oldPath = [Environment]::GetEnvironmentVariable('Path', [EnvironmentVariableTarget]::Machine)
+if ($oldPath.Split(';') -inotcontains 'C:\minikube'){
+  [Environment]::SetEnvironmentVariable('Path', $('{0};C:\minikube' -f $oldPath), [EnvironmentVariableTarget]::Machine)
+}
+```
+<br>
+Ono što ova naredba izvodi je postavljanje varijable okruženja na lokalnom računalu na kojem pokrećemo Kubernetes klaster putem minikube-a. To je potrebno da prilikom pokretanja minikube distribucije da minikube zna gdje naći potrebnu izvršnu datoteku. 
+
+Nakon osnovne instalacije potrebno je još prikazati na koji način možemo pokrenuti naš prvi klaster koristeći novoinstaliranu distribuciju. Za osnovnu komunikaciju i pokretanje bilo čega koristeći minikube se koristi CMD (engl. Command Line Interface) na lokalnom računalu. Nakon što pokrenemo CMD kao administrator na računalu možemo započeti stvaranjem prvog klastera. 
+
+
+S obzirom da je minikube Kubernetes distribucija primarno namijenjena učenju i razvoju i postavljanju jednostavnih aplikacija primarna mu je namjena pokretanje jednog klastera na lokalnom računalu. Iako se može koristiti za pokretanje više klastera za takve vrste poslova postoje prikladniji i robusniji alati. S obzirom na to pokretanje klastera na minikube-u se provodi jednostavnom naredbom: <br>
+
+```javascript
+minikube start
+```
+<br>
+Nakon pokretanja ove naredbe i njenog završetka dobijamo sljedeći zaslon.
+<br><br>
+<img width="945" height="293" alt="image" src="https://github.com/user-attachments/assets/b148404e-4036-4130-8f93-3cc0c3facb4d" />
+<br>
+##### Slika 3 Prikaz uspješnog stvaranja klastera
+<br><br>
+Kao što vidimo samim pokretanjem naredbe minikube je odradio mnog stvari sam. Među njima su pokretanje na dockeru, stvaranje kontrolne ravni, konfiguracija mreže te usmjeravanje alata kubectl na naš novostvoreni klaster. Kubectl je kontrolni alat za sve zadatke koji su potrebni prilikom stvaranja, uređivanja i brisanja bilo kakvih resursa za klaster. Koristit će se više kasnije prilikom pokretanja aplikacije na klasteru.
+
+Za sada možemo vidjeti status naše aplikacije pomoću komande : minikube status 
+Ona ispisuje ovakav rezultat za stvoreni klaster: <br><br>
+
+```javascript
+minikube status
+minikube
+type: Control Plane
+host: Running
+kubelet: Running
+apiserver: Running
+kubeconfig: Configured
+```
+
+<br><br>
+Kao što vidimo naš klaster je pokrenut i trenutno je u stanju „Running“ na lokalnom uređaju. Ako pokrenemo komandu: kubectl get pods možemo vidjeti i sve pod-ove koje smo spominjali ranije u teorijskim dijelovima projekta. Rezultat komande je sljedeći: <br><br>
+
+```javascript
+NAME       STATUS   ROLES           AGE   VERSION
+minikube   Ready    control-plane   10m   v1.34.0
+```
+
+<br><br>
+
+Kao što vidimo jedini pod koji je trenutno pokrenut je tipa control-plane, odnosno pod kontrolne ravni. S obzirom da još ništa ne deploy-amo putem minikube-a to je i očekivano stanje. Možemo također uz pomoć naredbe: kubectl get po -A izlistati sve druge pod-ove koje ne možemo vidjeti sa prvotnom naredbom. Oni se koriste za izvršavanje i menadžiranje klastera na načine koje smo objasnili u teorijskom dijelu. Njihovi dijelovi su <br><br>
+
+```javascript
+NAMESPACE     NAME                                READY   STATUS    RESTARTS   AGE
+kube-system   coredns-66bc5c9577-hsdkv               1/1     Running   0          12m
+kube-system   etcd-minikube                                    1/1     Running   0          12m
+kube-system   kube-apiserver-minikube                  1/1     Running   0          12m
+kube-system   kube-controller-manager-minikube  1/1     Running   0          12m
+kube-system   kube-proxy-8vp5d                           1/1     Running   0          12m
+kube-system   kube-scheduler-minikube               1/1     Running   0          12m
+kube-system   storage-provisioner                        1/1     Running   0          12m
+
+NAMESPACE     NAME                                READY   STATUS    RESTARTS   AGE
+kube-system   coredns-66bc5c9577-hsdkv               1/1     Running   0          12m
+kube-system   etcd-minikube                                    1/1     Running   0          12m
+kube-system   kube-apiserver-minikube                  1/1     Running   0          12m
+kube-system   kube-controller-manager-minikube  1/1     Running   0          12m
+kube-system   kube-proxy-8vp5d                           1/1     Running   0          12m
+kube-system   kube-scheduler-minikube               1/1     Running   0          12m
+kube-system   storage-provisioner                        1/1     Running   0          12m
+```
+
+<br><br>
+Tu vidimo razne dijelove koji se koriste za upravljanje našim klasterom kao što su etcd, apiserver, proxy, controller-manager, scheduler i storage-provisioner. 
+
+Osim toga postoje druge jednostavne naredbe za upravljanje našim klasterom. Naredba: minikube pause se koristi za trenutno pauziranje rada našeg klastera ukoliko želimo zaustaviti rad klastera, ali ne izbrisati ga. Rezultira sljedećim izlazom: <br><br>
+<img width="945" height="81" alt="image" src="https://github.com/user-attachments/assets/d69c4f47-0ce3-4afb-b369-8ca88d29082c" />
+##### Slika 4 Izlaz naredbe minikube pause <br><br>
+
+Kao što možemo vidjeti sve one komponente koje se koriste za upravljanje klasterom uključujući i kontrolnu ravan se nalaze u zasebnim kontejnerima te ih sve pauzira ova naredba. Naredba koja ponovno pokreće naš Kubernetes klaster je minikube unpause koja rezultira relativno sličnim izlazom: <br><br>
+
+<img width="945" height="83" alt="image" src="https://github.com/user-attachments/assets/b58c1a6f-fead-453a-828d-627912bfff53" /> <br>
+##### Slika 5 Izlaz naredbe minikube pause
+
+Ako želimo totalno zaustaviti rad klastera na našem računalu bez pauziranja koristimo naredbu minikube stop. Ta naredba rezultira jednostavnim ispisom poruke o zaustavljanju jednog čvora kao što vidimo na sljedećoj slici <br><br>
+<img width="411" height="122" alt="image" src="https://github.com/user-attachments/assets/afa1b102-39ef-4b4a-8182-9ee57c29698a" /> 
+<br>
+##### Slika 6 Rezultat naredbe minikube stop
+<br><br>
+
+Također ako želimo izbrisati Kubernetes klaster sa računala pokrenuli bi naredbu minikube delete minikube jer se naš trenutni klaster naziva minikube. S obzirom da nam to ne treba nećemo ni demonstrirati rad te naredbe jer bi to značilo ponovni proces dizanja klastera na računalu.
+
+Još jedna važna stvar koju moramo spomenuti pod osnovne jest da postoji još veliki broj naredbi i uz pomoć komande minikube i kubectl koji se mogu koristiti za rukovanje klasterima, podovima, slikama kontejnera unutar tih podova i slično. Neke od važnijih u tom konekstu su: minikube addons, kubectl logs, kubectl create deployment/service/pod, kubectl describe -vrsta resursa -ime resursa, kubectl exec i slične komande. No upravo radi većeg broja komandi ovdje ćemo u sljedećem dijelu prilikom demonstracije pokretanja višeslojne aplikacije na našem klasteru prikazati i objasniti samo one relevantne za naš primjer. 
+Osim navedenih postoji još jedna iznimno korisna komanda za vizualni pregled resursa koji su unutar našeg klastera, a to je komanda minikube dashboard. Pokretanjem te komande nam minikube otvara u našem zadanom osnovnom browseru cijeli GUI kojim možemo pregledavati naš klaster. Prikaz toga možemo vidjeti na sljedećoj slici. <br><br>
+
+<img width="945" height="464" alt="image" src="https://github.com/user-attachments/assets/e8678a93-1f14-404d-b5d7-9bb48b8d5633" />
+<br>
+
+##### Slika 7 Prikaz minikube dashboard browser alata
+<br>
+Kao što vidimo na prethodnoj slici trenutno nam jedino što možemo vidjeti je prikaz samo jednog čvora koji smo stvorili u osnovnom klasteru koji je u biti čvor kontrolne ravni. Osim toga ne možemo trenutno puno vidjeti na Dashboard alatu, međutim kasnije kada napravimo deployment-e na naš klaster ovaj pogled će biti drugačiji i imati ćemo više informacija o našem klasteru. 
+
+To je bio osnovni pregled stvaranja i jednostavnog upravljanja klasterom u minikube distribuciji Kubernetesa. U sljedećem poglavlju radimo pregled deployment-a višeslojne aplikacije na lokalni minikube klaster.
+<br>
+
+
 ## 3.2. Pokretanje višeslojne aplikacije na klasteru
 
 ## 3.3. Instalacija alata za skeniranje ranjivosti
