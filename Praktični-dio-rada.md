@@ -725,6 +725,7 @@ Kao što vidimo ovaj dio koda jednostavno stvara HTML datoteku ručno unutar skr
 <img width="945" height="274" alt="image" src="https://github.com/user-attachments/assets/cdc79abc-1160-4419-ad99-802b563d589e" />
 
 <br>
+
 ##### Slika 31 Prikaz izlaza nakon pokretanja skripte za automatsko skeniranje <br>
 
 
