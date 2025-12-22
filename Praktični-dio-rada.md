@@ -569,9 +569,10 @@ def run_command(command):
     return stdout_text
 ```
 <br>
-Na ovom programskom kodu možemo vidjeti početak skripte koji importa sve potrebne biblioteke i postavlja puteve gdje će se generirati biblioteke izlaza od alata koji će se koristiti za skeniranje klastera. Također tu vidimo glavnu funkciju za pokretanje komandi u komandnoj liniji putem pythona. Taj dio koda koristi python modul subprocess za izvršavanje komandi koje mu se proslijede. Nakon toga imamo programske funkcije za pomoć pri parsiranju iz alata Trivy i kube-bench koje možemo vidjeti na sljedećem programskom kodu.
 
+Na ovom programskom kodu možemo vidjeti početak skripte koji importa sve potrebne biblioteke i postavlja puteve gdje će se generirati biblioteke izlaza od alata koji će se koristiti za skeniranje klastera. Također tu vidimo glavnu funkciju za pokretanje komandi u komandnoj liniji putem pythona. Taj dio koda koristi python modul subprocess za izvršavanje komandi koje mu se proslijede. Nakon toga imamo programske funkcije za pomoć pri parsiranju iz alata Trivy i kube-bench koje možemo vidjeti na sljedećem programskom kodu.
 <br>
+
 ```python
 # kube-bench parse
 def parse_kube_bench_failures(json_text):
@@ -591,7 +592,6 @@ def parse_kube_bench_failures(json_text):
                     )
 
     return output
-
 # trivy parse
 def format_trivy(json_text):
     data = json.loads(json_text)
@@ -626,10 +626,14 @@ Ovdje vidimo programski kod koji služi za definiranje pomoćnih funkcija za pom
 Nakon njega slijedi parsiranje izlaza alata Trivy, ali s obzirom da je taj alat vraćao ogroman broj vunerabilities-a koji su bili statusa fixed ili will_not_fix koji su bili irelevantni za ono što mi smatramo ranjivostima zato ovaj parser služi da ukloni sve takve rezultate i samo ispiše one ostale koji nemaju taj status, odnosno zapravo jesu ranjivosti naše aplikacije. Vidimo naposljetku ispis ranjivosti kao na sljedećoj slici. <br>
 
 <img width="612" height="812" alt="image" src="https://github.com/user-attachments/assets/a7d6deb2-bf6d-42cf-a64b-f347f9cba01e" />
+
 <br>
+
 ##### Slika 29 Prikaz ranjivosti dobijenih parsiranjem izlaza iz alata Trivy
+
 <br>
 Nakon toga slijedi dio skripte koji je bio odgovoran za pokretanje naredbi alata za generiranje podataka o ranjivostima naše aplikacije.
+<br>
 <br>
 
 ```python
@@ -719,6 +723,7 @@ html = "<html><head><title>K8s Scan Report</title></head><body>"
 Kao što vidimo ovaj dio koda jednostavno stvara HTML datoteku ručno unutar skripte koja ima jednostavni naslov, datum kreiranja i izlaze sva tri alata korištena za skeniranje. Nakon pokretanja skripte naredbom python scanning_automatization.py unutar CMD-a i nakon završetka izvršavanja možemo vidjeti izlaz kao na sljedećoj slici.<br>
 
 <img width="945" height="274" alt="image" src="https://github.com/user-attachments/assets/cdc79abc-1160-4419-ad99-802b563d589e" />
+
 <br>
 ##### Slika 31 Prikaz izlaza nakon pokretanja skripte za automatsko skeniranje <br>
 
