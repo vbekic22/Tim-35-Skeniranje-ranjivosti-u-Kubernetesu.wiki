@@ -6,6 +6,7 @@ U ovom dijelu započinjemo našu implementaciju praktičnog dijela projekta gdje
 Najprije započinjemo sa instalacijom minikube-a na lokalno računalo. S obzirom da su sva računala članova tima na operacijskom sustavu Windows radi jednostavnosti smo odabrali da se sve odvija na tom OS-u. S time i odabiremo opciju za instalaciju koju možemo vidjeti na sljedećoj slici.
 <br><br>
 <img width="765" height="479" alt="image" src="https://github.com/user-attachments/assets/f9740390-0bfc-490a-9453-729b6c5722fe" />
+<br>
 ##### Slika 1 Prikaz instalacije minikube-a
 <br>
 Nakon što smo preuzeli instalacijsku datoteku (ako smo odabrali tu opciju) pokreće se installer za minikube distribuciju. Installer samo predstavlja jednostavno click-through sučelje gdje samo potvrdimo lokaciju instalacije i odaberemo jezik. Nakon toga kao što vidimo na prethodnoj slici je potrebno pokrenuti PowerShell aplikaciju na računalu kao administrator sustava. Nakon pokretanja PowerShell-a kopiramo sljedeću naredbu unutar njega:
@@ -33,8 +34,10 @@ Nakon pokretanja ove naredbe i njenog završetka dobijamo sljedeći zaslon.
 <br><br>
 <img width="945" height="293" alt="image" src="https://github.com/user-attachments/assets/b148404e-4036-4130-8f93-3cc0c3facb4d" />
 <br>
-##### Slika 3 Prikaz uspješnog stvaranja klastera
-<br><br>
+
+##### Slika 2 Prikaz uspješnog stvaranja klastera
+
+<br>
 Kao što vidimo samim pokretanjem naredbe minikube je odradio mnog stvari sam. Među njima su pokretanje na dockeru, stvaranje kontrolne ravni, konfiguracija mreže te usmjeravanje alata kubectl na naš novostvoreni klaster. Kubectl je kontrolni alat za sve zadatke koji su potrebni prilikom stvaranja, uređivanja i brisanja bilo kakvih resursa za klaster. Koristit će se više kasnije prilikom pokretanja aplikacije na klasteru.
 
 Za sada možemo vidjeti status naše aplikacije pomoću komande : minikube status 
@@ -87,18 +90,19 @@ Tu vidimo razne dijelove koji se koriste za upravljanje našim klasterom kao št
 
 Osim toga postoje druge jednostavne naredbe za upravljanje našim klasterom. Naredba: minikube pause se koristi za trenutno pauziranje rada našeg klastera ukoliko želimo zaustaviti rad klastera, ali ne izbrisati ga. Rezultira sljedećim izlazom: <br><br>
 <img width="945" height="81" alt="image" src="https://github.com/user-attachments/assets/d69c4f47-0ce3-4afb-b369-8ca88d29082c" />
-##### Slika 4 Izlaz naredbe minikube pause <br><br>
+<br>
+##### Slika 3 Izlaz naredbe minikube pause <br>
 
 Kao što možemo vidjeti sve one komponente koje se koriste za upravljanje klasterom uključujući i kontrolnu ravan se nalaze u zasebnim kontejnerima te ih sve pauzira ova naredba. Naredba koja ponovno pokreće naš Kubernetes klaster je minikube unpause koja rezultira relativno sličnim izlazom: <br><br>
 
 <img width="945" height="83" alt="image" src="https://github.com/user-attachments/assets/b58c1a6f-fead-453a-828d-627912bfff53" /> <br>
-##### Slika 5 Izlaz naredbe minikube pause
+##### Slika 4 Izlaz naredbe minikube pause <br>
 
 Ako želimo totalno zaustaviti rad klastera na našem računalu bez pauziranja koristimo naredbu minikube stop. Ta naredba rezultira jednostavnim ispisom poruke o zaustavljanju jednog čvora kao što vidimo na sljedećoj slici <br><br>
 <img width="411" height="122" alt="image" src="https://github.com/user-attachments/assets/afa1b102-39ef-4b4a-8182-9ee57c29698a" /> 
 <br>
-##### Slika 6 Rezultat naredbe minikube stop
-<br><br>
+##### Slika 5 Rezultat naredbe minikube stop
+<br>
 
 Također ako želimo izbrisati Kubernetes klaster sa računala pokrenuli bi naredbu minikube delete minikube jer se naš trenutni klaster naziva minikube. S obzirom da nam to ne treba nećemo ni demonstrirati rad te naredbe jer bi to značilo ponovni proces dizanja klastera na računalu.
 
@@ -108,7 +112,7 @@ Osim navedenih postoji još jedna iznimno korisna komanda za vizualni pregled re
 <img width="945" height="464" alt="image" src="https://github.com/user-attachments/assets/e8678a93-1f14-404d-b5d7-9bb48b8d5633" />
 <br>
 
-##### Slika 7 Prikaz minikube dashboard browser alata
+##### Slika 6 Prikaz minikube dashboard browser alata
 <br>
 Kao što vidimo na prethodnoj slici trenutno nam jedino što možemo vidjeti je prikaz samo jednog čvora koji smo stvorili u osnovnom klasteru koji je u biti čvor kontrolne ravni. Osim toga ne možemo trenutno puno vidjeti na Dashboard alatu, međutim kasnije kada napravimo deployment-e na naš klaster ovaj pogled će biti drugačiji i imati ćemo više informacija o našem klasteru. 
 
@@ -117,6 +121,125 @@ To je bio osnovni pregled stvaranja i jednostavnog upravljanja klasterom u minik
 
 
 ## 3.2. Pokretanje višeslojne aplikacije na klasteru
+
+U ovom poglavlju ćemo proučiti jedan od načina pokretanja višeslojne aplikacije na minikube distribuciji. S obzirom na to da je primarni zadatak ovog rada pregled, rad i skeniranje ranjivosti u Kubernetesu našli smo već implementiranu aplikaciju koju ćemo koristiti kao primjer načina postavljanja aplikacija na minikube distribuciju. Aplikacija se nalazi na repozitoriju https://github.com/krishna26605/Chat-app-K8s-minikube. Predstavlja implementaciju chat aplikacije koja se može koristiti za real-time razgovor između raznih prijavljenih klijenata. Na sljedećoj slici vidimo aplikaciju u akciji.
+<br>
+<img width="872" height="444" alt="image" src="https://github.com/user-attachments/assets/38d01062-ee51-47ac-bd2c-856b74e9c6ea" />
+<br>
+##### Slika 7 Slika razgovora između 2 klijenta
+<br> 
+
+Kao što možemo vidjeti na prethodnoj slici aplikacija Chatty implementirana od strane autora - Krishna Nikam sa čijeg smo repozitorija preuzeli kod za aplikaciju omogućuje real-time razgovor između svih klijenata na mreži prijavljenih u aplikaciju. Na prethodnoj slici imamo 2 aktivna klijenta prijavljena u 2 različita browsera koji simuliraju aplikaciju za razgovor. Aplikacija je dizajnirana kao višeslojna i raspoređena je na klasične 3 razine. Na prvoj razini, odnosno frontend-u je aplikacija pisana u React-u. Na drugoj razini – backend-u je aplikacija pisana u Node.js-u dok je na posljednjem sloju, odnosno sloju baze implementirana baza u obliku MongoDB baze podataka. Pri postavljanju ove aplikacije na naš Kubernetes klaster je bilo najprije potrebno klonirati repozitorij u neku lokalnu datoteku. 
+<br>
+Nakon kloniranja repozitorija imamo pristup kodu i potrebno je najprije pokrenuti Dockerfile-ove koji su spremljeni unutar direktorija frontend i backend unutar samog repozitorija. To radimo sa sljedećim naredbama nakon što uđemo u direktorij preuzetog repozitorija: <br>
+
+```javascript
+cd backend
+docker build -t krishna026/chat-app-backend-image:latest . 
+```
+<br>
+Ovim naredbama se pokreće docker build koji služi za gradnju slike na lokalnom računalu iz Dockerfile datoteke koja se nalazi u backend direktoriju ovog repozitorija. Time se stvara nova slika na našem računalu koja sadrži okruženje za pokretanje backend dijela projekta. <br>
+ 
+<img width="943" height="837" alt="image" src="https://github.com/user-attachments/assets/18592c54-dfb3-482b-818f-b7ec31f759d0" /> <br>
+##### Slika 8 Pokretanje naredbe docker build nad backend Dockerfile-om
+<br>
+<img width="768" height="1052" alt="image" src="https://github.com/user-attachments/assets/86c41d05-b90f-4f58-aba1-ef600659f4b5" />
+
+<br>
+
+##### Slika 9 Prikaz Dockerfile-a za stvaranje slike backenda
+
+<br>
+Kao što možemo vidjeti na prethodnoj slici izlaz docker build metode u konzoli nam prikazuje stvaranje slike za backend dio projekta. U sljedećoj slici možemo zapravo vidjeti Dockerfile koji je korišten za stvaranje te slike.<br>
+ 
+Višefazna izgradnja Node.js aplikacije nalazi se u ovoj Dockerfile datoteci. U prvoj fazi instalira sve ovisnosti potrebne u produkciji i priprema aplikaciju. U drugoj fazi (Stage 2) izrađuje se slika uz pomoć nginx slike, koja se koristi za frontend okruženja u Dockeru. Nakon toga se kopira izlaz prve faze, postavlja se radni direktorij i aplikacija se postavlja u produkciju. Uvodi se korisnik nižih privilegija radi poboljšanja sigurnosti i otvara se port 5001 koji koristi backend. Na kraju backend dio se pokreće pomoću naredbe npm run start. <br>
+
+Što se tiče pokretanja frontenda proces je manje-više isti. Dakle slično kao pokretanje backenda pokrećemo naredbe: <br>
+
+```javascript
+cd frontend
+docker build -t krishna026/chat-app-frontend-image:latest .
+```
+<br>
+Ovim naredbama ćemo stvoriti sliku iz Dockerfile datoteke koja se nalazi u frontend direktoriju. Pokretanjem dobijamo sličan izlaz kao i u pokretanju stvaranja slike za backend pa nećemo to ni prikazivati ovdje. Jedino što nam je ostalo je prikazati datoteku koja se koristi za stvaranje spomenute slike za frontend. To možemo vidjeti na sljedećoj slici. <br>
+
+<img width="740" height="930" alt="image" src="https://github.com/user-attachments/assets/73644458-ca05-4100-bced-a463843c514b" /> <br>
+##### Slika 10 Prikaz slike Dockerfile-a za stvaranje slike frontenda
+<br>
+Ova Dockerfile konfiguracija koristi Node 18-alpine sliku za instaliranje svih potrebnih ovisnosti u izoliranom sloju "buildera", stvaranje produkcijskog paketa frontenda i postavljanje rezultata izgradnje u /app/dist. S tim, konačna slika miče osnovne ngnix resurse koji uključuju Node.js, izvorne datoteke ili ostale ovisnosti, što dodatno značajno smanjuje veličinu stvorene slike na lokalnom računalu. 
+
+U drugoj fazi pokreće potpuno novu i čistu sliku temeljenu na nginx:stable-alpine, a zadani statički sadržaj Nginxa se uklanja kako bi se spriječilo posluživanje neželjenih i nepotrebnih datoteka. Zatim se izgrađeni frontend artefakti iz prve faze kopiraju u /usr/share/nginx/html, što je direktorij iz kojeg Nginx obično poslužuje statičke resurse.
+
+Osim toga, prepisuje nginx konfiguraciju-nginx.conf- kako bi se ispravno postavila pravila usmjeravanja, predmemoriranja ili rezervna pravila, kao što su rezervna pravila SPA index.html. Konačno, port 80 je otvoren za pristup aplikaciji, a nginx se pokreće u "daemon off" načinu rada kako bi se zadržao kao proces broj 1 unutar kontejnera, što je standardna praksa za Docker okruženja. Time smo stvorili sliku frontenda i backenda na našem računalu. Prikaz tih slika imamo i unutar naše Docker Desktop aplikacije koja omogućuje kontejnerizaciju na našem računalu. To također možemo vidjeti na sljedećoj slici.
+<br>
+<img width="945" height="74" alt="image" src="https://github.com/user-attachments/assets/ec321286-f613-4578-a917-facd99877fe6" />
+
+<br>
+
+##### Slika 11 Prikaz stvorenih slika iz Dockerfile-ova
+
+<br>
+Nakon osnovnog stvaranja slika potrebno je pokrenuti naredbe za pokretanje tih slika u minikube klasteru. Vlasnik repozitorija je složio to sve u yaml datoteke koje stvaraju sve minikube resurse te navodi da se sve pokreće sa sljedećim naredbama.
+<br>
+
+```javascript
+kubectl apply -f namespace.yaml
+kubectl apply -f mongo-pv.yaml
+kubectl apply -f mongo-pvc.yaml
+kubectl apply -f .
+```
+<br>
+
+Naredba apply koja se koristi u kubectl alatu služi za primjenu konfiguracije koja je zapisana u nekoj yaml datoteci u ovom slučaju. Može se koristiti i sa drugim vrstama resursa u minikube-u. Datoteke namespace, mongo-pv i mongo-pvc se koriste za postavljanje osnovnih konfiguracija. Tu se definira ime namespace-a, te u druge dvije datoteke se stvara PersistentVolume i PersistentVolumeClaim za MongoDB bazu. PersistenVolume definira veličinu i vrstu baze na disku. PersistentVolumeClaim predstavlja zahtjeve aplikacije koja koristi tu bazu. MongoDB pod koristi PVC te se njegovi podaci trajno spremaju u putanji /mnt/data hosta, i ne gube se čak ni ako se pod obriše ili ponovno kreira. Dakle otporan je na padanje pod-ova projekta. Naposljetku se koristi naredba  kubectl apply -f . Tom naredbom se pokreću sve preostale konfiguracije koje se nalaze u preostalim yaml datotekama. Od preostalih yaml datoteka tu su one koje pokreću backend deployment i servis, frontend deployment i servis i mongoDB deployment i servis. Osim toga imamo pomoćne yaml konfiguracije za secrets aplikacije (pristupne podatke bazi) te ingress koji se koristi za rukovanje ulazno/izlaznim HTTP prometom.
+<br>
+Sada ćemo samo kratko prikazati sadržaje glavnih yaml datoteka da dobijemo osjećaj kako zapravo aplikacija funkcionira „ispod haube“ po pitanju minikube postavki. Bitno je naglasiti da s ovim nećemo raditi pregled koda Chatty aplikacije, nego samo postavki koji se tiču teme ovog rada, odnosno Kubernetes konfiguracije. Spomenuto je bilo u ranijem dijelu da se preostale konfiguracijske datoteke sastoje on frontend/backend deploymenta i servisa te postavki za bazu. S obzirom da su deployment i servis datoteke za slučajeve frontenda i backenda jako slične odabrati ćemo samo jednu da prikažemo način na koji funkcionira postavljanje konfiguracije za te resurse. Prikaz backend deploymenta i servisa imamo na sljedećim slikama. <br>
+
+<img width="724" height="806" alt="image" src="https://github.com/user-attachments/assets/3b912b8d-a655-459a-a176-bce7cb6dca22" />
+
+<br>
+
+##### Slika 12 Prikaz yaml konfiguracijske datoteke za backend deployment
+
+<br>
+
+Vidimo da se na početku definiraju neke osnovne stvari poput vrste definiranog resursa i namespace-a unutar kojeg će biti kreiran. Prvi zanimljiv tag je zapravo template koji definira u sebi sve ostalo. On u biti predstavlja nacrt za to kako će izgledati naš stvoreni pod i njegovi kontejneri unutar klastera. Kao što vidimo preuzima se slika koju smo ranije buildali za backend - krishna026/chat-app-backend-image. Autor također definira i resurse memorije i cpu-a za ovaj kontejner. Nakon toga slijedi izlaganje backend kontejnera na portu 5001 da se može komunicirati sa njim te nakon toga provodi postavljanje okruženja za spajanje sa bazom. Slijedi postavljanje dostupnih environment varijabli unutar ovog kontejnera koje u biti predstavljaju varijable za spajanje i komunikaciju sa bazom podataka i definiranje varijable za port backenda.Slijedi prikaz servisa za ovaj deployment. <br>
+
+<img width="340" height="381" alt="image" src="https://github.com/user-attachments/assets/8ec5d681-2ed7-416b-a005-fa4b05e7481a" />
+
+<br>
+
+##### Slika 13 Prikaz servisa za deployment za backend
+
+<br>
+
+Kao što vidimo servis ima puno kraću konfiguraciju. S obzirom da servis u Kubernetes minikube distribuciji predstavlja stabilnu mrežnu “adresu” (IP + port) koja pokazuje prema pod-ovima. Budući da se pod-ovi stalno brišu i kreiraju, mijenjaju svoje interne IP adrese. Da bi im mogli pristupiti neovisno o tome na kojoj su trenutno adresi koristi se servis u Kubernetesu. Dakle zato imamo ovakvu konfiguraciju. Osim toga je vrijedno još pogledati ingress konfiguraciju koju možemo vidjeti na sljedećoj slici.
+<br>
+
+<img width="596" height="744" alt="image" src="https://github.com/user-attachments/assets/f94567ef-2d78-4a1c-b7bc-e6e11fb0b8b6" />
+
+<br>
+
+##### Slika 14 Prikaz ingress mrežne konfiguracije 
+
+<br>
+
+Možemo vidjeti da su na početku definirani osnovni elementi, poput vrste resursa (Ingress) i imenskog prostora unutar kojeg će se kreirati. Nakon toga slijede oznake i napomene, koje se koriste za dodatnu konfiguraciju, poput pravila preusmjeravanja i onemogućavanja HTTPS preusmjeravanja u lokalnom okruženju. Najzanimljiviji dio je unutar oznake spec, gdje su definirana pravila usmjeravanja. Ovdje se određuje da će sav promet koji dolazi na korijensku rutu (/) biti poslan na frontend servis, dok će svi zahtjevi koji počinju s /api biti preusmjereni na backend servis na portu 5001. Na taj način, Ingress služi kao sloj koji omogućuje jednostavno usmjeravanje HTTP prometa na različite komponente aplikacije unutar klastera.
+<br>
+Naposljetku kada smo primjenili sve konfiguracije koje smo morali primijeniti da aplikacija može raditi možemo je pokrenuti sa sljedećim komandama.
+<br>
+
+```javascript
+kubectl apply -f ingress.yml
+minikube addons enable ingress
+sudo -E kubectl port-forward service/ingress-nginx-controller -n ingress-nginx 80:80 &  --- exposing ingress controller svc
+```
+<br>
+
+Nakon ovoga naša aplikacija je pokrenuta i možemo je vidjeti ili kroz CMD preglednom komandom kubectl get pods -n chat-app gdje će nam prikazati pod-ove pokrenute na našem minikube klasteru ili koristeći browser na localhostu (http://localhost/login) s time da se u datoteci ingress.yaml opcija host pretvori iz chat-app.com u localhost. Nakon toga kada pokrenemo localhost u nekom od naših browsera prikazuje nam se osnovni login prozor kojeg možemo vidjeti na sljedećoj slici.
+<br>
+<img width="742" height="811" alt="image" src="https://github.com/user-attachments/assets/e3d96ec3-64c0-47c8-aad1-68d4cae7212f" />
+##### Slika 15 Prikaz login ekrana nakon pokretanja aplikacije
+<br>
 
 ## 3.3. Instalacija alata za skeniranje ranjivosti
 
