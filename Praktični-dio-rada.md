@@ -473,9 +473,11 @@ Namjernim uvođenjem navedenih ranjivosti stvoren je kontrolirani, ali realisti�
 
 Usporedbom rezultata Trivy analize prije i nakon uvođenja ranjivosti vidljivo je značajno pogoršanje sigurnosnog stanja backend Docker slike, kako na razini operacijskog sustava tako i na razini aplikacijskih ovisnosti. Prije uvođenja ranjivosti backend aplikacija koristila je modernu Alpine Linux baznu sliku, kod koje je Trivy identificirao ograničen broj ranjivosti, uglavnom niske (LOW) i srednje (MEDIUM) razine ozbiljnosti. Na razini operacijskog sustava tada nisu pronađene ranjivosti visoke (HIGH) niti kritične (CRITICAL) razine, što upućuje na relativno dobro početno sigurnosno stanje Docker slike. 
 
+
 <p align="
 center">
-  <img src="https://github.com/user-attachments/assets/cf1068cb-82f5-4c4b-a0ae-7734ffeba68f" width="686" height="229" alt="Slika 26"/>
+  <img width="945" height="480" alt="image" src="https://github.com/user-attachments/assets/56d6f7d2-7967-4b6d-b604-272e865d23d8" />
+
   <br>
   <em>Slika 27. Analiza backend aplikacije nakon uvođenja ranjivosti</em>
 </p>
@@ -486,9 +488,11 @@ Za razliku od početnog stanja, gdje su se sigurnosni problemi uglavnom odnosili
 
 Osim povećanja broja ranjivosti, promijenila se i njihova priroda. Dok su u početnoj analizi ranjivosti bile uglavnom ograničenog utjecaja, u ranjivoj verziji slike prisutan je velik broj ranjivosti povezanih s prekoračenjem međuspremnika, pogreškama u upravljanju memorijom, uskraćivanjem usluge te kriptografskim slabostima. Dodatni problem predstavlja činjenica da je dio ranjivosti označen statusima will_not_fix ili fix_deferred, što znači da za njih ne postoji dostupna zakrpa u korištenoj verziji operacijskog sustava.
 
+
+
 <p align="
 center">
-  <img src="https://github.com/user-attachments/assets/cf1068cb-82f5-4c4b-a0ae-7734ffeba68f" width="686" height="229" alt="Slika 26"/>
+  <img width="945" height="357" alt="image" src="https://github.com/user-attachments/assets/1df22645-9f36-4f9a-ac8b-96f896efefab" />
   <br>
   <em>Slika 28. Ranjiovosti u aplikacijskim ovisnostima koje koristi backend aplikacija nakon uvođenja ranjivosti</em>
 </p>
@@ -503,9 +507,11 @@ Usporedba rezultata Trivy analize za frontend Docker sliku prije i nakon uvođen
 
 Prije uvođenja ranjivosti frontend aplikacija koristila je modernu i ažuriranu baznu Docker sliku, pri čemu je Trivy identificirao vrlo ograničen broj ranjivosti. Pronađeni sigurnosni problemi bili su uglavnom niske (LOW) i srednje (MEDIUM) razine ozbiljnosti, a ranjivosti visoke (HIGH) i kritične (CRITICAL) razine praktički nisu bile prisutne. Ranjivosti su se uglavnom odnosile na pojedine pomoćne biblioteke ili alate, bez ozbiljnog utjecaja na cjelokupnu sigurnost aplikacije. Takvo stanje može se smatrati prihvatljivim za razvojno i testno okruženje.
 
+
+
 <p align="
 center">
-  <img src="https://github.com/user-attachments/assets/cf1068cb-82f5-4c4b-a0ae-7734ffeba68f" width="686" height="229" alt="Slika 26"/>
+  <img width="945" height="399" alt="image" src="https://github.com/user-attachments/assets/afbb62a3-dee2-4685-b964-50d9eb1fb2e7" />
   <br>
   <em>Slika 29.  Analiza frontend aplikacije nakon uvođenja ranjivosti</em>
 </p>
@@ -617,6 +623,22 @@ Kako bi se zadovoljili zahtjevi restricted profila, u deployment konfiguracijama
 Primjenom navedenih sigurnosnih mjera uspješno su ispunjeni svi zahtjevi zadatka koji se odnose na primjenu najboljih sigurnosnih vježbi u Kubernetes okruženju. Rezultirajuća konfiguracija predstavlja ojačanu i sigurnu verziju aplikacije Chatty, koja je znatno otpornija na poznate napade i pogrešne konfiguracije u odnosu na ranije predstavljenu ranjivu implementaciju. Ovakav pristup jasno demonstrira važnost pravilne konfiguracije Kubernetes resursa te pruža kvalitetnu osnovu za usporednu analizu sigurnih i nesigurnih sustava u nastavku rada.
 
 ## 3.8.  Analiza sigurnosnog stanja nakon jačanja sustava
+
+###  3.8.1. Trivy
+Prilikom uvođenja ranjivosti korištena je backend Docker slika temeljena na Debianu 10.13, pri čemu je alat Trivy identificirao ukupno 371 ranjivost, od čega 355 ranjivosti visoke (HIGH) i 16 kritičnih (CRITICAL). Velik dio identificiranih ranjivosti potječe iz zastarjelih sistemskih paketa i razvojnih alata, uključujući ozbiljne ranjivosti koje omogućuju udaljeno izvršavanje koda (RCE) i uskraćivanje usluge (DoS) u bibliotekama kao što su git, glibc i ImageMagick.
+
+Nakon jačanja sigurnosti korištena je novija backend Docker slika temeljena na Debianu 12.12, čime je ukupan broj ranjivosti smanjen na 243, uz 236 ranjivosti visoke (HIGH) i 7 kritičnih (CRITICAL) ranjivosti. Vidljivo je značajno smanjenje ukupnog broja ranjivosti, posebno kritičnih, što potvrđuje pozitivan učinak korištenja ažurirane baze operacijskog sustava i novijih verzija paketa.
+
+Iako i dalje postoje preostale ranjivosti visoke i kritične razine, one su u većini slučajeva povezane s kompleksnim sistemskim i aplikacijskim bibliotekama za koje u trenutku analize ne postoje dostupne zakrpe. U usporedbi s početnim stanjem, sigurnosni profil backend Docker slike je osjetno poboljšan, čime se smanjuje ukupna površina napada unutar Kubernetes klastera.
+
+Kod uvođenja ranjivosti frontend slike vidljivo je da je slika bazirana na Debianu 10 te sadrži veći broj HIGH/CRITICAL ranjivosti na razini OS paketa (npr. glibc/libc6/libc-bin, OpenSSL/libssl1.1, expat/libexpat1, freetype/libfreetype6, gnutls/libgnutls30 i sl.), pri čemu dio njih ostaje označen kao affected ili will_not_fix, što znači da za dio problema u toj kombinaciji paketa nema dostupne zakrpe kroz taj “track”. Nakon jačanja sigurnosti frontend slike skeniranjem (16.12.2025.) slika je prebačena na Debian 12.11 i iako i dalje postoje ranjivosti (ukupno 33; HIGH: 28, CRITICAL: 5), većina je vezana uz pakete koji imaju jasno naznačene “fixed” verzije (npr. glibc CVE-2025-4802, expat CVE-2023-52425, gnutls CVE-2025-32988/32990, icu CVE-2025-5222, libpng više CVE-ova, libxml2 CVE-2024-56171 i noviji), dok je manji dio i dalje affected/will_not_fix (npr. libaom3 i zlib1g), pa je ključna razlika u tome što je novija baza (Debian 12) aktualnija i u praksi “popravljivija” kroz dostupne updateove, dok je starija baza (Debian 10) imala više naslijeđenih ranjivosti i više stavki bez realne mogućnosti sanacije bez promjene slike.
+
+
+### Kube-bench
+Nakon uvođenja ranjivosti kube-bench je pokazao da je klaster djelomično ispravno konfiguriran (57 PASS), ali da i dalje ima značajan broj odstupanja (14 FAIL i 62 WARN), pri čemu su najkritičniji FAIL-ovi bili vezani uz preširoke dozvole/krivo vlasništvo nad etcd data direktorijem (1.1.11, 1.1.12), krivo vlasništvo nad Kubernetes PKI direktorijem (1.1.19), nedostavljen/krivo postavljen kubelet CA prema API serveru (1.2.5), ostavljen uključen profiling na API serveru, controller manageru i scheduleru (1.2.15, 1.3.2, 1.4.1), nepostavljen audit logging (audit-log-path i rotacija/log limiti), te problemi s dozvolama kubelet servisa i/ili kubelet konfiguracije na worker nodeovima (4.1.1 i 4.1.9), dok je velik dio WARN-ova bio “manual hardening” (CNI i PKI permissioni, anonymous-auth, AlwaysPullImages/EventRateLimit, enkripcija secreta, jaki TLS cipheri, audit policy, RBAC i politike). Nakon jačanja sigurnosti (prema priloženim slikama) dio ranijih problema je uklonjen jer se više ne pojavljuju među FAIL-ovima (npr. raniji kubelet permission FAIL-ovi i produljenje service account tokena), ali i dalje ostaju ključni FAIL-ovi koji najviše ruše ocjenu: etcd data directory permissions/ownership (1.1.11, 1.1.12), PKI ownership (1.1.19), kubelet-certificate-authority prema apiserveru (1.2.5), još uvijek nedovoljno “zatvoren” apiserver (npr. insecure-port i zahtjevi oko PSP-a) te audit logging parametri i profiling postavke, a dodatno se vidi i FAIL na kubelet strani za protect-kernel-defaults; WARN-ovi su i dalje pretežno stavke koje traže ručnu doradu politika i sigurnosnih postavki (TLS cipheri, enkripcija, admission kontroleri, audit policy i RBAC minimizacija), što znači da je hardening popravio dio konfiguracijskih propusta, ali najvažniji kontrol-plane i audit/profiling zahtjevi još nisu u potpunosti zatvoreni.
+
+### Kube-hunter
+U oba pokretanja kube-huntera (nakon uvođenja ranjivosti i nakon jačanja sigurnosti) rezultat je praktički isti: otkrivena su ista dva izložena servisa (Kubelet API na 10.244.0.1:10250 i API Server na 10.96.0.1:443) te isti skup ranjivosti, što znači da provedene mjere očito nisu promijenile ono što kube-hunter provjerava/vidi u ovom scenariju. U oba slučaja kube-hunter unutar vlastitog poda prijavljuje lokalne probleme “Read access to pod's service account token” (KHV050), “Access to pod's secrets” i “CAP_NET_RAW Enabled”, što su tipične stvari koje proizlaze iz činjenice da pod po defaultu dobiva service account token, montane Kubernetes secret-e te mrežne capabilityje (CAP_NET_RAW). Također, u oba slučaja na API serveru prijavljuje “K8s Version Disclosure” (KHV002) jer je moguće dobiti verziju klastera (npr. preko /version), te “Access to API using service account token” (KHV005) jer je API server dostupan i može se pokušati pristupiti koristeći token iz poda (stvarna ozbiljnost tu ovisi o RBAC pravilima, ali kube-hunter to svejedno prijavi kao potencijal). Zaključak usporedbe je da “jačanje sigurnosti” koje si proveo nije uklonilo (1) dostupnost API servera/Kubelet API-ja iz perspektive kube-hunter poda niti (2) činjenicu da pod ima token/secrete i CAP_NET_RAW, pa kube-hunter i dalje nalazi identične stavke kao i prije.
 
 ## 3.9. Skripta za automatsko pokretanje i skeniranje 
 U ovom dijelu smo pokrivali točku opisa projekta s kojom je bilo potrebno pokrenuti alate korištene za skeniranje ranjivosti tako da analiziraju automatski naš klaster te daju neku vrstu izvješća. S obzirom da je točka navela da se skripte generiraju u jeziku python, u tom smo programskom jeziku i razvili skriptu za pokretanje alata. Skripta je razvijena na način da poziva neke osnovne biblioteke koje zatim koristi da pokrene sve potrebne alate te parsira njihove izlaze u jedno kompaktno HTML izvješće. Skriptu možemo vidjeti na sljedećim programskim kodovima.
