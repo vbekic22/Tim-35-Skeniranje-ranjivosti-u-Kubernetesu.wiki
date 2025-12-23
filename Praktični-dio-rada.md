@@ -630,12 +630,41 @@ Prilikom uvođenja ranjivosti korištena je backend Docker slika temeljena na De
 Nakon jačanja sigurnosti korištena je novija backend Docker slika temeljena na Debianu 12.12, čime je ukupan broj ranjivosti smanjen na 243, uz 236 ranjivosti visoke (HIGH) i 7 kritičnih (CRITICAL) ranjivosti. Vidljivo je značajno smanjenje ukupnog broja ranjivosti, posebno kritičnih, što potvrđuje pozitivan učinak korištenja ažurirane baze operacijskog sustava i novijih verzija paketa.
 
 Iako i dalje postoje preostale ranjivosti visoke i kritične razine, one su u većini slučajeva povezane s kompleksnim sistemskim i aplikacijskim bibliotekama za koje u trenutku analize ne postoje dostupne zakrpe. U usporedbi s početnim stanjem, sigurnosni profil backend Docker slike je osjetno poboljšan, čime se smanjuje ukupna površina napada unutar Kubernetes klastera.
+<p align="center">
+  <img width="945" height="398" alt="image" src="https://github.com/user-attachments/assets/f7af6ef1-58e5-472e-a934-9fda30993d9b" />
+  <br>
+  <em>Slika xx.Analiza backend aplikacije nakon jačanja sustava</em>
+</p>
+
+
+
+
 
 Kod uvođenja ranjivosti frontend slike vidljivo je da je slika bazirana na Debianu 10 te sadrži veći broj HIGH/CRITICAL ranjivosti na razini OS paketa (npr. glibc/libc6/libc-bin, OpenSSL/libssl1.1, expat/libexpat1, freetype/libfreetype6, gnutls/libgnutls30 i sl.), pri čemu dio njih ostaje označen kao affected ili will_not_fix, što znači da za dio problema u toj kombinaciji paketa nema dostupne zakrpe kroz taj “track”. Nakon jačanja sigurnosti frontend slike skeniranjem (16.12.2025.) slika je prebačena na Debian 12.11 i iako i dalje postoje ranjivosti (ukupno 33; HIGH: 28, CRITICAL: 5), većina je vezana uz pakete koji imaju jasno naznačene “fixed” verzije (npr. glibc CVE-2025-4802, expat CVE-2023-52425, gnutls CVE-2025-32988/32990, icu CVE-2025-5222, libpng više CVE-ova, libxml2 CVE-2024-56171 i noviji), dok je manji dio i dalje affected/will_not_fix (npr. libaom3 i zlib1g), pa je ključna razlika u tome što je novija baza (Debian 12) aktualnija i u praksi “popravljivija” kroz dostupne updateove, dok je starija baza (Debian 10) imala više naslijeđenih ranjivosti i više stavki bez realne mogućnosti sanacije bez promjene slike.
+
+<p align="center">
+  <img width="945" height="536" alt="image" src="https://github.com/user-attachments/assets/b22bd900-f787-46b8-bf76-e23fe0cade4f" />
+  <br>
+  <em>Slika xx.Analiza frontend aplikacije nakon jačanja sustava</em>
+</p>
+
+
 
 
 ### Kube-bench
 Nakon uvođenja ranjivosti kube-bench je pokazao da je klaster djelomično ispravno konfiguriran (57 PASS), ali da i dalje ima značajan broj odstupanja (14 FAIL i 62 WARN), pri čemu su najkritičniji FAIL-ovi bili vezani uz preširoke dozvole/krivo vlasništvo nad etcd data direktorijem (1.1.11, 1.1.12), krivo vlasništvo nad Kubernetes PKI direktorijem (1.1.19), nedostavljen/krivo postavljen kubelet CA prema API serveru (1.2.5), ostavljen uključen profiling na API serveru, controller manageru i scheduleru (1.2.15, 1.3.2, 1.4.1), nepostavljen audit logging (audit-log-path i rotacija/log limiti), te problemi s dozvolama kubelet servisa i/ili kubelet konfiguracije na worker nodeovima (4.1.1 i 4.1.9), dok je velik dio WARN-ova bio “manual hardening” (CNI i PKI permissioni, anonymous-auth, AlwaysPullImages/EventRateLimit, enkripcija secreta, jaki TLS cipheri, audit policy, RBAC i politike). Nakon jačanja sigurnosti (prema priloženim slikama) dio ranijih problema je uklonjen jer se više ne pojavljuju među FAIL-ovima (npr. raniji kubelet permission FAIL-ovi i produljenje service account tokena), ali i dalje ostaju ključni FAIL-ovi koji najviše ruše ocjenu: etcd data directory permissions/ownership (1.1.11, 1.1.12), PKI ownership (1.1.19), kubelet-certificate-authority prema apiserveru (1.2.5), još uvijek nedovoljno “zatvoren” apiserver (npr. insecure-port i zahtjevi oko PSP-a) te audit logging parametri i profiling postavke, a dodatno se vidi i FAIL na kubelet strani za protect-kernel-defaults; WARN-ovi su i dalje pretežno stavke koje traže ručnu doradu politika i sigurnosnih postavki (TLS cipheri, enkripcija, admission kontroleri, audit policy i RBAC minimizacija), što znači da je hardening popravio dio konfiguracijskih propusta, ali najvažniji kontrol-plane i audit/profiling zahtjevi još nisu u potpunosti zatvoreni.
+
+<p align="center">
+ <img width="945" height="397" alt="image" src="https://github.com/user-attachments/assets/c48ac1dc-2cea-49ba-82f2-fa1580d0f430" />
+  <br>
+  <em>Slika xx.Prikaz fail testova nakon jačanja sustava</em>
+</p>
+<p align="center">
+<img width="945" height="538" alt="image" src="https://github.com/user-attachments/assets/a08236f8-2d32-4b23-ac7c-1c5b4c3069e9" />
+  <br>
+  <em>Slika xx.Prikaz fail testova nakon jačanja sustava</em>
+</p>
+
 
 ### Kube-hunter
 U oba pokretanja kube-huntera (nakon uvođenja ranjivosti i nakon jačanja sigurnosti) rezultat je praktički isti: otkrivena su ista dva izložena servisa (Kubelet API na 10.244.0.1:10250 i API Server na 10.96.0.1:443) te isti skup ranjivosti, što znači da provedene mjere očito nisu promijenile ono što kube-hunter provjerava/vidi u ovom scenariju. U oba slučaja kube-hunter unutar vlastitog poda prijavljuje lokalne probleme “Read access to pod's service account token” (KHV050), “Access to pod's secrets” i “CAP_NET_RAW Enabled”, što su tipične stvari koje proizlaze iz činjenice da pod po defaultu dobiva service account token, montane Kubernetes secret-e te mrežne capabilityje (CAP_NET_RAW). Također, u oba slučaja na API serveru prijavljuje “K8s Version Disclosure” (KHV002) jer je moguće dobiti verziju klastera (npr. preko /version), te “Access to API using service account token” (KHV005) jer je API server dostupan i može se pokušati pristupiti koristeći token iz poda (stvarna ozbiljnost tu ovisi o RBAC pravilima, ali kube-hunter to svejedno prijavi kao potencijal). Zaključak usporedbe je da “jačanje sigurnosti” koje si proveo nije uklonilo (1) dostupnost API servera/Kubelet API-ja iz perspektive kube-hunter poda niti (2) činjenicu da pod ima token/secrete i CAP_NET_RAW, pa kube-hunter i dalje nalazi identične stavke kao i prije.
