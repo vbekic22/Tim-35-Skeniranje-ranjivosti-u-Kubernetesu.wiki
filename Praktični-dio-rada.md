@@ -469,6 +469,84 @@ Dodatno, kreiran je namespace s oznakama koje omogućuju pokretanje privilegiran
 Namjernim uvođenjem navedenih ranjivosti stvoren je kontrolirani, ali realistično nesiguran Kubernetes sustav. Time su ispunjeni svi zahtjevi zadatka, a dobivena konfiguracija predstavlja kvalitetnu osnovu za daljnje poglavlje rada u kojem se provodi analiza i skeniranje sigurnosnih propusta pomoću predstavljenih alata. Ovakav pristup omogućuje jasnu usporedbu između sigurnih i nesigurnih konfiguracija te naglašava važnost pravilnog dizajna i održavanja Kubernetes okruženja.
 
 ## 3.6. Analiza sigurnosnog stanja nakon uvođenja ranjivosti
+### 3.6.1 Trivy
+
+Usporedbom rezultata Trivy analize prije i nakon uvođenja ranjivosti vidljivo je značajno pogoršanje sigurnosnog stanja backend Docker slike, kako na razini operacijskog sustava tako i na razini aplikacijskih ovisnosti. Prije uvođenja ranjivosti backend aplikacija koristila je modernu Alpine Linux baznu sliku, kod koje je Trivy identificirao ograničen broj ranjivosti, uglavnom niske (LOW) i srednje (MEDIUM) razine ozbiljnosti. Na razini operacijskog sustava tada nisu pronađene ranjivosti visoke (HIGH) niti kritične (CRITICAL) razine, što upućuje na relativno dobro početno sigurnosno stanje Docker slike. 
+
+<p align="
+center">
+  <img src="https://github.com/user-attachments/assets/cf1068cb-82f5-4c4b-a0ae-7734ffeba68f" width="686" height="229" alt="Slika 26"/>
+  <br>
+  <em>Slika 27. Analiza backend aplikacije nakon uvođenja ranjivosti</em>
+</p>
+
+Nakon uvođenja ranjivosti situacija se drastično mijenja. Backend aplikacija sada se temelji na zastarjeloj Debian 10.13 baznoj slici, što rezultira velikim brojem poznatih i dokumentiranih sigurnosnih propusta. Trivy je u ovom stanju identificirao ukupno 371 ranjivost visoke i kritične razine, od čega je 355 ranjivosti označeno kao HIGH, a 16 kao CRITICAL. Ovakav skok u broju i ozbiljnosti ranjivosti jasno pokazuje koliko izbor bazne Docker slike utječe na ukupnu sigurnost aplikacije.
+
+Za razliku od početnog stanja, gdje su se sigurnosni problemi uglavnom odnosili na aplikacijske ovisnosti, nakon uvođenja ranjivosti najveći dio problema dolazi iz samog operacijskog sustava unutar kontejnera. Ranjivosti su pronađene u ključnim sistemskim paketima kao što su glibc, gcc, git, curl, imagemagick, libdb i e2fsprogs. Posebno su zabrinjavajuće kritične ranjivosti koje omogućuju udaljeno izvršavanje proizvoljnog koda (Remote Code Execution), jer takvi propusti mogu dovesti do potpune kompromitacije kontejnera.
+
+Osim povećanja broja ranjivosti, promijenila se i njihova priroda. Dok su u početnoj analizi ranjivosti bile uglavnom ograničenog utjecaja, u ranjivoj verziji slike prisutan je velik broj ranjivosti povezanih s prekoračenjem međuspremnika, pogreškama u upravljanju memorijom, uskraćivanjem usluge te kriptografskim slabostima. Dodatni problem predstavlja činjenica da je dio ranjivosti označen statusima will_not_fix ili fix_deferred, što znači da za njih ne postoji dostupna zakrpa u korištenoj verziji operacijskog sustava.
+
+<p align="
+center">
+  <img src="https://github.com/user-attachments/assets/cf1068cb-82f5-4c4b-a0ae-7734ffeba68f" width="686" height="229" alt="Slika 26"/>
+  <br>
+  <em>Slika 28. Ranjiovosti u aplikacijskim ovisnostima koje koristi backend aplikacija nakon uvođenja ranjivosti</em>
+</p>
+
+Promjene su jasno vidljive i na razini aplikacijskih ovisnosti Node.js aplikacije. U početnom stanju Trivy je identificirao manji broj ranjivosti u paketima definiranim u package.json, uključujući jednu kritičnu ranjivost u biblioteci mongoose. Nakon uvođenja ranjivosti, Trivy je ponovno detektirao ukupno 7 ranjivosti u Node.js paketima, od čega je 6 visoke i 1 kritične razine. Kritična ranjivost u paketu mongoose ostaje prisutna i dodatno naglašava rizik od injekcijskih napada na aplikacijsku logiku.
+
+Uz mongoose, u ranjivoj verziji aplikacije identificirane su i ranjivosti u paketima cloudinary, ip, jws, path-to-regexp i semver. Ove ranjivosti izravno utječu na sigurnost aplikacije tijekom izvođenja, jer se odnose na provjeru ulaznih podataka, obradu regularnih izraza, kriptografske potpise i upravljanje verzijama. Za razliku od sistemskih ranjivosti, većina ovih problema ima dostupne zakrpane verzije, što pokazuje da se dio sigurnosnih problema može relativno jednostavno ukloniti redovitim ažuriranjem ovisnosti.
+
+Zaključno, usporedba jasno pokazuje da je nakon uvođenja ranjivosti došlo do kvalitativne i kvantitativne promjene sigurnosnog profila backend Docker slike. Dok je početno stanje predstavljalo relativno prihvatljivu razinu rizika za razvojno okruženje, stanje nakon uvođenja ranjivosti pokazuje ozbiljno narušenu sigurnost, s velikim brojem visoko rizičnih i kritičnih propusta. Ovi rezultati vrlo jasno demonstriraju kako zastarjele bazne slike i neodržavane ovisnosti mogu dramatično povećati napadnu površinu aplikacije, što Trivy uspješno detektira i kvantificira.
+
+Usporedba rezultata Trivy analize za frontend Docker sliku prije i nakon uvođenja ranjivosti pokazuje sličan obrazac pogoršanja sigurnosnog stanja kao i kod backend aplikacije, iako se frontend aplikacija po svojoj prirodi smatra manje rizičnom jer ne obrađuje osjetljive podatke na serverskoj strani. Ipak, analiza jasno pokazuje da izbor bazne Docker slike i verzije operacijskog sustava ima presudan utjecaj na ukupni sigurnosni profil i frontend dijela sustava.
+
+Prije uvođenja ranjivosti frontend aplikacija koristila je modernu i ažuriranu baznu Docker sliku, pri čemu je Trivy identificirao vrlo ograničen broj ranjivosti. Pronađeni sigurnosni problemi bili su uglavnom niske (LOW) i srednje (MEDIUM) razine ozbiljnosti, a ranjivosti visoke (HIGH) i kritične (CRITICAL) razine praktički nisu bile prisutne. Ranjivosti su se uglavnom odnosile na pojedine pomoćne biblioteke ili alate, bez ozbiljnog utjecaja na cjelokupnu sigurnost aplikacije. Takvo stanje može se smatrati prihvatljivim za razvojno i testno okruženje.
+
+<p align="
+center">
+  <img src="https://github.com/user-attachments/assets/cf1068cb-82f5-4c4b-a0ae-7734ffeba68f" width="686" height="229" alt="Slika 26"/>
+  <br>
+  <em>Slika 29.  Analiza frontend aplikacije nakon uvođenja ranjivosti</em>
+</p>
+Nakon uvođenja ranjivosti situacija se značajno mijenja. Frontend Docker slika sada se temelji na zastarjeloj Debian 10 baznoj slici, što dovodi do pojave velikog broja poznatih i dokumentiranih ranjivosti na razini operacijskog sustava. Trivy je identificirao velik broj ranjivosti visoke (HIGH) i kritične (CRITICAL) razine, koje zahvaćaju ključne sistemske pakete poput glibc, libssl, libgnutls, liblz4, libtasn1, libdb, libfreetype, libtiff, openssl i systemd.
+
+Posebno zabrinjava prisutnost više kritičnih ranjivosti koje omogućuju prekoračenje međuspremnika (buffer overflow), pogreške u upravljanju memorijom (use-after-free) te potencijalno udaljeno izvršavanje proizvoljnog koda. Takve ranjivosti, iako se nalaze u sistemskim bibliotekama, mogu biti iskorištene ako napadač pronađe način za interakciju s ranjivim komponentama unutar kontejnera. Time se frontend aplikacija, koja se često percipira kao manje rizična, pretvara u dodatnu napadnu površinu unutar Kubernetes okruženja.
+
+U usporedbi s početnim stanjem, jasno je vidljivo da se nakon uvođenja ranjivosti sigurnosni problemi više ne odnose na same frontend aplikacijske pakete, već dominantno na operacijski sustav unutar Docker slike. Velik broj ranjivosti označen je statusima fixed, will_not_fix ili affected, što dodatno naglašava problem korištenja zastarjelih distribucija, jer za dio ranjivosti ne postoje dostupne zakrpe ili njihova primjena zahtijeva nadogradnju cijele baze sustava.
+
+Za razliku od početne analize, gdje frontend Docker slika nije sadržavala kritične sigurnosne probleme, ranjiva verzija slike pokazuje znatno lošiji sigurnosni profil, usporediv s backend aplikacijom nakon uvođenja ranjivosti. Time se jasno potvrđuje da sigurnost frontend aplikacije ne ovisi samo o JavaScript kodu ili frameworku, već i o kvaliteti i ažurnosti osnovnog operacijskog sustava unutar kontejnera.
+
+Zaključno, usporedba Trivy analize prije i nakon uvođenja ranjivosti za frontend aplikaciju pokazuje da je sigurnosno stanje značajno degradirano isključivo zbog promjene bazne Docker slike. Dok je početno stanje predstavljalo nisku razinu rizika, stanje nakon uvođenja ranjivosti sadrži velik broj visoko rizičnih i kritičnih propusta na sistemskoj razini. Ovi rezultati dodatno potvrđuju važnost korištenja modernih, minimalnih i redovito ažuriranih baznih Docker slika, čak i za frontend aplikacije, te pokazuju kako Trivy omogućuje jasnu i mjerljivu usporedbu sigurnosnog stanja prije i nakon namjernih sigurnosnih kompromitacija.
+###  3.6.2.
+U cilju procjene utjecaja namjerno uvedenih ranjivosti na sigurnosnu konfiguraciju Kubernetes klastera, provedena je kube-bench analiza prije i nakon uvođenja ranjivosti. Alat kube-bench provjerava usklađenost Kubernetes klastera s CIS (Center for Internet Security) Kubernetes Benchmarkom, pri čemu se fokusira isključivo na konfiguraciju klastera, kontrolne ravnine (control plane), čvorova (worker nodes) i sigurnosnih politika, a ne na sadržaj aplikacija ili kontejnerskih slika.
+
+Usporedbom rezultata kube-bench analize prije i nakon uvođenja ranjivosti vidljivo je da nije došlo do nikakvih promjena u rezultatima skeniranja. Ukupan broj prolaznih (PASS), neuspješnih (FAIL) i upozoravajućih (WARN) provjera ostao je identičan u oba slučaja. U oba mjerenja zabilježeno je ukupno 57 provjera s oznakom PASS, 14 provjera s oznakom FAIL i 62 provjere s oznakom WARN, dok nije bilo informativnih (INFO) zapisa u završnom sažetku.
+
+Na razini Control Plane Security Configuration, uključujući konfiguraciju API servera, controller managera i schedulera, rezultati su ostali nepromijenjeni. Isti problemi, poput nepostavljenih audit log parametara, omogućenog profilinga te nedostatka pojedinih sigurnosnih postavki (npr. --kubelet-certificate-authority), pojavljuju se u obje analize. Također, identične su i greške vezane uz dozvole i vlasništvo nad etcd direktorijima te Kubernetes PKI direktorijem.
+
+Na razini Etcd Node Configuration, rezultati su u oba slučaja u potpunosti pozitivni, s prolaznim svim provjerama i bez zabilježenih sigurnosnih propusta. Ovo potvrđuje da konfiguracija etcd komponente nije bila zahvaćena uvođenjem aplikacijskih ranjivosti.
+
+Analiza Worker Node Security Configuration također pokazuje identične rezultate prije i nakon uvođenja ranjivosti. Problemi poput neodgovarajućih dozvola kubelet servisnih datoteka i konfiguracijske datoteke kubeleta ostaju prisutni, dok su ostale provjere uspješno zadovoljene ili označene kao upozorenja koja zahtijevaju ručnu provjeru.
+
+U dijelu koji se odnosi na Kubernetes Policies, uključujući RBAC, Pod Security Standards, Network Policies i Secrets Management, rezultati su u oba stanja u potpunosti isti. Velik broj upozorenja (WARN) ukazuje na to da klaster koristi zadane ili minimalno konfigurirane sigurnosne politike, što je uobičajeno za razvojno Minikube okruženje.
+
+Neizmijenjeni rezultati kube-bench analize jasno pokazuju da uvođenje ranjivosti na razini aplikacije i Docker slike ne utječe na sigurnosnu konfiguraciju Kubernetes klastera. To je očekivano ponašanje jer kube-bench ne analizira aplikacijski sloj niti kontejnerske slike, već isključivo statičku konfiguraciju Kubernetes infrastrukture u odnosu na CIS sigurnosne smjernice.
+
+Zaključno, kube-bench u ovom radu služi kao alat za procjenu bazne sigurnosne konfiguracije klastera, koja ostaje konstantna bez obzira na uvođenje ranjivosti u aplikacijama. Ovaj rezultat dodatno potvrđuje ispravnost odabira alata, jer jasno razdvaja sigurnosne probleme na razini infrastrukture (kube-bench) od onih na razini kontejnera i aplikacija (Trivy) te perspektive napadača unutar klastera (kube-hunter).
+### 3.6.3. Kube-hunter
+Usporedbom rezultata kube-hunter analize prije i nakon uvođenja ranjivosti vidljivo je da se sigurnosno stanje Kubernetes klastera nije bitno promijenilo u smislu vrste detektiranih ranjivosti, ali se njihova važnost i kontekst nakon uvođenja ranjivosti dodatno naglašavaju. U oba slučaja kube-hunter je identificirao iste ključne izložene komponente klastera i iste obrasce potencijalnog napada, što potvrđuje da se osnovna sigurnosna konfiguracija klastera nije mijenjala tijekom eksperimenta.
+
+Prije uvođenja ranjivosti kube-hunter je detektirao otvorene Kubernetes servise, uključujući Kubelet API na portu 10250 te Kubernetes API Server na portu 443. Također su zabilježene ranjivosti poput otkrivanja verzije Kubernetes klastera (K8s Version Disclosure), mogućnosti pristupa API serveru korištenjem service account tokena te pristupa tajnama i tokenima unutar poda. Ovi nalazi su interpretirani kao potencijalni vektori napada koji bi u slučaju kompromitacije poda omogućili daljnje kretanje unutar klastera i eskalaciju privilegija.
+
+Nakon uvođenja ranjivosti i ponovnog pokretanja kube-hunter analize dobiveni rezultati potvrđuju prisutnost istih sigurnosnih slabosti. Ponovno su identificirani otvoreni servisi Kubelet API i API Server, kao i ranjivost vezana uz otkrivanje verzije Kubernetes klastera putem API endpointa. Nadalje, kube-hunter je ponovno detektirao mogućnost pristupa API serveru korištenjem service account tokena, što u kombinaciji s nedovoljno restriktivnim RBAC pravilima može omogućiti neovlašteni pristup resursima klastera.
+
+Na razini poda i dalje su prisutne ranjivosti koje omogućuju pristup tajnama i čitanje service account tokena iz datotečnog sustava poda. Također je potvrđeno da pod ima omogućenu Linux sposobnost CAP_NET_RAW, što u slučaju kompromitacije aplikacije omogućuje izvođenje mrežnih napada poput ARP trovanja ili IP spoofinga prema drugim podovima na istom čvoru. Ove ranjivosti predstavljaju klasičan primjer kako kompromitacija jedne aplikacije može poslužiti kao polazna točka za lateralno kretanje unutar klastera.
+
+Ključna razlika između analize prije i nakon uvođenja ranjivosti nije u samim kube-hunter nalazima, već u njihovoj interpretaciji u kontekstu sigurnosnog stanja aplikacije. Prije uvođenja ranjivosti klaster je bio izložen potencijalnim vektorima napada, ali aplikacije koje su se izvodile unutar njega imale su relativno povoljan sigurnosni profil. Nakon uvođenja ranjivosti, kada aplikacije sadrže veliki broj visoko rizičnih i kritičnih propusta, ove kube-hunter ranjivosti postaju znatno opasnije jer napadač realno može iskoristiti aplikacijske propuste kako bi došao do kompromitiranog poda, a zatim iskoristiti postojeće slabosti klastera za daljnju eskalaciju napada.
+
+Zaključno, kube-hunter analiza pokazuje da se površina napada Kubernetes klastera nije promijenila nakon uvođenja ranjivosti, ali se ukupni sigurnosni rizik značajno povećao zbog lošijeg sigurnosnog stanja aplikacija koje se unutar klastera izvode. Time se jasno demonstrira kako sigurnost Kubernetes okruženja ovisi o kombinaciji sigurne konfiguracije klastera i sigurnih aplikacija. Kube-hunter u tom kontekstu učinkovito nadopunjuje rezultate Trivy i kube-bench analiza, jer pokazuje kako postojeće konfiguracijske slabosti klastera mogu biti iskorištene tek kada napadač dobije početni pristup kroz ranjivu aplikaciju.
+
 
 ## 3.7. Jačanje sigurnosti Kubernetes klastera
 
