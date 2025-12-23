@@ -392,13 +392,13 @@ Prvi korak uvođenja ranjivosti odnosio se na namjerno korištenje zastarjelih v
 <p align="center">
   <img src="https://github.com/user-attachments/assets/a08b3842-6d2e-4659-80d3-b6e93176672c" width="729" height="1000" alt="Slika 19"/>
   <br>
-  <em>Slika 17. Uvođenje starijih verzija slika u backend/Dockerfile</em>
+  <em>Slika 25. Uvođenje starijih verzija slika u backend/Dockerfile</em>
 </p>
 
 <p align="center">
   <img width="729" height="1000" alt="slika 18" src="https://github.com/user-attachments/assets/47fccf1f-06db-436a-b6db-623ffd1f4cf1" />
   <br>
-  <em>Slika 18. Uvođenje starijih verzija slika u frontend/Dockerfile</em>
+  <em>Slika 26. Uvođenje starijih verzija slika u frontend/Dockerfile</em>
 </p>
 
 
@@ -409,7 +409,7 @@ Takav pristup značajno povećava sigurnosni rizik jer starije verzije softvera 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/71418c7c-9717-4a01-806d-26b797436cc5" width="715" height="187" alt="Slika 19"/>
   <br>
-  <em>Slika 19. Uvođenje starijih verzija slika za MongoDB</em>
+  <em>Slika 27.Uvođenje starijih verzija slika za MongoDB</em>
 </p>
 
 Sljedeći korak bio je uvođenje ranjivosti kroz nesigurne _runtime_ konfiguracije. U Dockerfile-ovima je uklonjena praksa kreiranja korisnika s ograničenim privilegijama, čime su kontejneri ostavljeni da se izvršavaju kao root korisnik, što je prikazano u nastavku na slici 20. Takva konfiguracija predstavlja značajan sigurnosni rizik jer potencijalni napadač, u slučaju kompromitacije aplikacije, dobiva root pristup unutar kontejnera. Dodatno, u Kubernetes deployment _.yaml_ datotekama je definiran _securityContext_ s postavkom _runAsUser: 0_, čime se potvrđuje izvršavanje pod-ova s root privilegijama. Također su omogućene eskalacije privilegija, dopušten je upis u root filesystem te su dodijeljene sve Linux capabilities, bez ikakvog ograničavanja, što je prikazano na slici 21. Ovakva konfiguracija predstavlja primjer izrazito nesigurne prakse koja može dovesti do potpunog preuzimanja kontrole nad kontejnerom, a u određenim slučajevima i nad samim čvorom klastera.
@@ -417,13 +417,13 @@ Sljedeći korak bio je uvođenje ranjivosti kroz nesigurne _runtime_ konfiguraci
 <p align="center">
   <img src="https://github.com/user-attachments/assets/c0c17b2a-6820-422d-9954-dab3d86cfb51" width="1009" height="772" alt="Slika 20"/>
   <br>
-  <em>Slika 20. Uklonjena praksa kreiranja korisnika s ograničenim privilegijama</em>
+  <em>Slika 28. Uklonjena praksa kreiranja korisnika s ograničenim privilegijama</em>
 </p>
 
 <p align="center">
   <img width="709" height="732" alt="image_2025-12-19_11-32-32" src="https://github.com/user-attachments/assets/fd38b11c-3918-42bb-8b38-cb8daa4e3a1c" />
   <br>
-  <em>Slika 21. Izvršavanje pod-a s root privilegijama, eskalacije privilegija, Linux capabilities</em>
+  <em>Slika 29. Izvršavanje pod-a s root privilegijama, eskalacije privilegija, Linux capabilities</em>
 </p>
 
 
@@ -432,7 +432,7 @@ Još jedna od namjerno uvedenih ranjivosti odnosi se i na izlaganje nepotrebnih 
 <p align="center">
   <img width="457" height="647" alt="image_2025-12-19_11-30-56" src="https://github.com/user-attachments/assets/dc472397-3c8d-4674-8445-db31fa2a0d95" />
   <br>
-  <em>Slika 22. Dodani debug porto koji je izložen</em>
+  <em>Slika 30. Dodani debug porto koji je izložen</em>
 </p>
 
 
@@ -440,7 +440,7 @@ Još jedna od namjerno uvedenih ranjivosti odnosi se i na izlaganje nepotrebnih 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/e46494f1-68c6-4ea1-95f7-a846ac9ed227" width="298" height="92" alt="Slika 23"/>
   <br>
-  <em>Slika 23. Korištenje lako pogodivih vjerodajnica</em>
+  <em>Slika 31. Korištenje lako pogodivih vjerodajnica</em>
 </p>
 
 Posljednji dio namjernog uvođenja ranjivosti odnosi se na sigurnosne politike klastera. Kreirane su _RBAC Role_ i _ClusterRole_ konfiguracije koje omogućuju pristup svim API grupama, resursima i akcijama, prikazano u nastavku na slici 24. Takav pristup u potpunosti krši princip najmanjih privilegija i omogućuje potpunu kontrolu nad namespace-om, odnosno cijelim klasterom. Uz _RBAC_, uvedene su i namjerno loše konfigurirane mrežne politike. Jedna od _NetworkPolicy_ konfiguracija dopušta sav ulazni i izlazni promet, čime se u potpunosti poništava svrha mrežne segmentacije, što možemo vidjeti u nastavku na slici 24. S druge strane, druga mrežna politika blokira sav promet prema određenim pod-ovima, što rezultira nefunkcionalnošću aplikacije. Oba primjera jasno demonstriraju kako pogrešno postavljene mrežne politike mogu ili potpuno ukloniti sigurnost ili onemogućiti rad aplikacije. 
@@ -448,13 +448,13 @@ Posljednji dio namjernog uvođenja ranjivosti odnosi se na sigurnosne politike k
 <p align="center">
   <img src="https://github.com/user-attachments/assets/5219cc96-41ef-49b5-bb20-e036945fa87b" width="1278" height="686" alt="Slika 24"/>
   <br>
-  <em>Slika 24. Kreirane RBAC Role i ClusterRole konfiguracije</em>
+  <em>Slika 32. Kreirane RBAC Role i ClusterRole konfiguracije</em>
 </p>
 
 <p align="center">
   <img width="692" height="858" alt="image_2025-12-19_11-31-26" src="https://github.com/user-attachments/assets/0d3c698b-5084-4ca3-b2ea-614e718a7500" />
   <br>
-  <em>Slika 25. NetworkPolicy konfiguracije</em>
+  <em>Slika 33. NetworkPolicy konfiguracije</em>
 </p>
 
 
@@ -463,7 +463,7 @@ Dodatno, kreiran je namespace s oznakama koje omogućuju pokretanje privilegiran
 <p align="center">
   <img src="https://github.com/user-attachments/assets/cf1068cb-82f5-4c4b-a0ae-7734ffeba68f" width="686" height="229" alt="Slika 26"/>
   <br>
-  <em>Slika 26. Kreiran namespace za omogućavanje pokretanje privilegiranih podova</em>
+  <em>Slika 34. Kreiran namespace za omogućavanje pokretanje privilegiranih podova</em>
 </p>
 
 Namjernim uvođenjem navedenih ranjivosti stvoren je kontrolirani, ali realistično nesiguran Kubernetes sustav. Time su ispunjeni svi zahtjevi zadatka, a dobivena konfiguracija predstavlja kvalitetnu osnovu za daljnje poglavlje rada u kojem se provodi analiza i skeniranje sigurnosnih propusta pomoću predstavljenih alata. Ovakav pristup omogućuje jasnu usporedbu između sigurnih i nesigurnih konfiguracija te naglašava važnost pravilnog dizajna i održavanja Kubernetes okruženja.
@@ -479,7 +479,7 @@ center">
   <img width="945" height="480" alt="image" src="https://github.com/user-attachments/assets/56d6f7d2-7967-4b6d-b604-272e865d23d8" />
 
   <br>
-  <em>Slika 27. Analiza backend aplikacije nakon uvođenja ranjivosti</em>
+  <em>Slika 35. Analiza backend aplikacije nakon uvođenja ranjivosti</em>
 </p>
 
 Nakon uvođenja ranjivosti situacija se drastično mijenja. Backend aplikacija sada se temelji na zastarjeloj Debian 10.13 baznoj slici, što rezultira velikim brojem poznatih i dokumentiranih sigurnosnih propusta. Trivy je u ovom stanju identificirao ukupno 371 ranjivost visoke i kritične razine, od čega je 355 ranjivosti označeno kao HIGH, a 16 kao CRITICAL. Ovakav skok u broju i ozbiljnosti ranjivosti jasno pokazuje koliko izbor bazne Docker slike utječe na ukupnu sigurnost aplikacije.
@@ -494,7 +494,7 @@ Osim povećanja broja ranjivosti, promijenila se i njihova priroda. Dok su u po�
 center">
   <img width="945" height="357" alt="image" src="https://github.com/user-attachments/assets/1df22645-9f36-4f9a-ac8b-96f896efefab" />
   <br>
-  <em>Slika 28. Ranjiovosti u aplikacijskim ovisnostima koje koristi backend aplikacija nakon uvođenja ranjivosti</em>
+  <em>Slika 36. Ranjiovosti u aplikacijskim ovisnostima koje koristi backend aplikacija nakon uvođenja ranjivosti</em>
 </p>
 
 Promjene su jasno vidljive i na razini aplikacijskih ovisnosti Node.js aplikacije. U početnom stanju Trivy je identificirao manji broj ranjivosti u paketima definiranim u package.json, uključujući jednu kritičnu ranjivost u biblioteci mongoose. Nakon uvođenja ranjivosti, Trivy je ponovno detektirao ukupno 7 ranjivosti u Node.js paketima, od čega je 6 visoke i 1 kritične razine. Kritična ranjivost u paketu mongoose ostaje prisutna i dodatno naglašava rizik od injekcijskih napada na aplikacijsku logiku.
@@ -513,7 +513,7 @@ Prije uvođenja ranjivosti frontend aplikacija koristila je modernu i ažuriranu
 center">
   <img width="945" height="399" alt="image" src="https://github.com/user-attachments/assets/afbb62a3-dee2-4685-b964-50d9eb1fb2e7" />
   <br>
-  <em>Slika 29.  Analiza frontend aplikacije nakon uvođenja ranjivosti</em>
+  <em>Slika 37.  Analiza frontend aplikacije nakon uvođenja ranjivosti</em>
 </p>
 Nakon uvođenja ranjivosti situacija se značajno mijenja. Frontend Docker slika sada se temelji na zastarjeloj Debian 10 baznoj slici, što dovodi do pojave velikog broja poznatih i dokumentiranih ranjivosti na razini operacijskog sustava. Trivy je identificirao velik broj ranjivosti visoke (HIGH) i kritične (CRITICAL) razine, koje zahvaćaju ključne sistemske pakete poput glibc, libssl, libgnutls, liblz4, libtasn1, libdb, libfreetype, libtiff, openssl i systemd.
 
@@ -563,13 +563,13 @@ Prvi korak jačanja sigurnosti odnosio se na ažuriranje kontejnerskih slika na 
 <p align="center">
   <img width="643" height="987" alt="image_2025-12-19_12-04-40" src="https://github.com/user-attachments/assets/4f63d7a3-8473-4b52-8c2d-77d678c50dd4" />
   <br>
-  <em>Slika xx. Ažuriranje starijih verzija slika u backend/Dockerfile</em>
+  <em>Slika 37. Ažuriranje starijih verzija slika u backend/Dockerfile</em>
 </p>
 
 <p align="center">
   <img width="703" height="1159" alt="image_2025-12-19_12-04-59" src="https://github.com/user-attachments/assets/7b64310f-9251-4fca-a218-a9fa1f59a845" />
   <br>
-  <em>Slika xx. Ažuriranje starijih verzija slika u frontend/Dockerfile</em>
+  <em>Slika 39. Ažuriranje starijih verzija slika u frontend/Dockerfile</em>
 </p>
 
 Ažuriranjem kontejnerskih slika uklonjen je velik broj poznatih sigurnosnih ranjivosti (CVE-ova) prisutnih u starijim verzijama softvera. Također, korištenje aktivno održavanih _LTS_ verzija osigurava redovita sigurnosna ažuriranja i dugoročnu podršku. Sličan pristup primijenjen je i na bazu podataka, gdje je _MongoDB_ slika ažurirana s verzije 4.0 na verziju 7.0, čime su uklonjeni poznati kritični sigurnosni propusti prisutni u starijem izdanju. Prikaz promjene _MongoDB_ slike prikazan je u nastavku na slici XX.
@@ -577,7 +577,7 @@ Ažuriranjem kontejnerskih slika uklonjen je velik broj poznatih sigurnosnih ran
 <p align="center">
   <img width="338" height="88" alt="image_2025-12-19_12-07-47" src="https://github.com/user-attachments/assets/52a4cc8e-d0a7-4462-9a3d-667ea3e740f7" />
   <br>
-  <em>Slika xx. Ažuriranje stare verzije slike mongoDB</em>
+  <em>Slika 40. Ažuriranje stare verzije slike mongoDB</em>
 </p>
 
 Sljedeći korak odnosio se na implementaciju _RBAC_ mehanizma u skladu s principom najmanjih privilegija. Za svaki dio aplikacije (backend, frontend i MongoDB) definiran je zaseban _ServiceAccount_, čime je izbjegnuto korištenje defaultnog _ServiceAccount-a_ s potencijalno preširokim dozvolama (svaki dio je isti, tako da se neće svaki zasebno prikazivati). Backend aplikaciji dodijeljena je posebna _Role_ s minimalnim potrebnim ovlastima, konkretno dozvolom za čitanje Kubernetes _secret_ resursa potrebnih za dohvat _JWT_ tajne. Ovaj _Role_ je zatim povezana s backend _ServiceAccount-om_ pomoću _RoleBinding-a_. Frontend i MongoDB podovi nemaju dodijeljene dodatne _Role_ ili dozvole jer ne komuniciraju s Kubernetes _API-jem_, čime se dodatno smanjuje rizik od zloupotrebe u slučaju kompromitacije pojedinog pod-a. Ovakav _RBAC_ model značajno ograničava potencijalne posljedice napada i sprječava neovlašten pristup resursima unutar namespace-a. U nastavku je prikazan _RBAC_ konfiguracija na slici xx.
@@ -585,7 +585,7 @@ Sljedeći korak odnosio se na implementaciju _RBAC_ mehanizma u skladu s princip
 <p align="center">
   <img width="568" height="1402" alt="image_2025-12-19_12-11-43" src="https://github.com/user-attachments/assets/1e960316-53d6-4b5c-9acc-5a30f171a5cc" />
   <br>
-  <em>Slika xx. Postavljanje RBAC konfiguracija</em>
+  <em>Slika 41. Postavljanje RBAC konfiguracija</em>
 </p>
 
 U svrhu dodatne izolacije i kontrole mrežnog prometa implementirane su _NetworkPolicy_ konfiguracije. Prvo je definirana _default deny_ politika koja blokira sav ulazni i izlazni promet između pod-ova unutar namespace-a, čime je onemogućena implicitna komunikacija između servisa, kasnije prikazano na slici xx. Nakon toga su definirane eksplicitne dozvole za nužne mrežne tokove: promet s Ingress controllera prema frontend pod-ovima, komunikacija između frontend i backend servisa te komunikacija između backend servisa i MongoDB baze podataka. Što je prikazano u nastavku na slikama xx i xx.
@@ -593,13 +593,13 @@ U svrhu dodatne izolacije i kontrole mrežnog prometa implementirane su _Network
 <p align="center">
   <img width="494" height="1011" alt="image_2025-12-19_12-13-46" src="https://github.com/user-attachments/assets/042a98d5-c48f-41d6-aa90-27104db779f6" />
   <br>
-  <em>Slika xx. Definirana default deny politika koja blokira sav ulazni i izlazni promet između pod-ova</em>
+  <em>Slika 42. Definirana default deny politika koja blokira sav ulazni i izlazni promet između pod-ova</em>
 </p>
 
 <p align="center">
   <img width="536" height="1408" alt="image_2025-12-19_12-13-57" src="https://github.com/user-attachments/assets/7f5ba46b-03bc-44ea-a5f4-835e93b0f64f" />
   <br>
-  <em>Slika xx. Prikaz definiranih eksplicitnih dozvola za nužne mrežne tokove</em>
+  <em>Slika 43. Prikaz definiranih eksplicitnih dozvola za nužne mrežne tokove</em>
 </p>
 
 Na ovaj način postignuta je mikro segmentacija mreže unutar klastera, čime se sprječava kretanje napadača u slučaju kompromitacije jednog od servisa. _NetworkPolicy_ konfiguracije osiguravaju da svaki servis može komunicirati isključivo s onim komponentama koje su mu nužno potrebne za ispravan rad aplikacije.
@@ -609,7 +609,7 @@ Posljednji korak jačanja sigurnosti odnosio se na implementaciju _PSA_ mehanizm
 <p align="center">
   <img width="701" height="343" alt="image_2025-12-19_12-17-23" src="https://github.com/user-attachments/assets/9364bb4a-2cb2-4daa-acd6-4b5a28ef6f3b" />
   <br>
-  <em>Slika xx. Implementacija PSA mehanizma</em>
+  <em>Slika 44. Implementacija PSA mehanizma</em>
 </p>
 
 Kako bi se zadovoljili zahtjevi restricted profila, u deployment konfiguracijama za backend, frontend i MongoDB dodani su odgovarajući _securityContext_ parametri. Pod-ovi se izvršavaju kao ne-root korisnici s eksplicitno definiranim UID-ovima, onemogućene su privilegirane operacije, a pristup root filesystem-u je ograničen u mjeri u kojoj to funkcionalnost aplikacije dopušta, prikazano kasnije u nastavku na slici xx, u deploymentu su iste promjene tako da će se samo jedna prikazati. Ove mjere značajno smanjuju mogućnost eskalacije privilegija i potencijalnog kompromitiranja host sustava.
@@ -617,7 +617,7 @@ Kako bi se zadovoljili zahtjevi restricted profila, u deployment konfiguracijama
 <p align="center">
   <img width="660" height="1100" alt="image_2025-12-19_12-19-26" src="https://github.com/user-attachments/assets/d4231bdd-f952-4a47-9bce-22e98a10aa26" />
   <br>
-  <em>Slika xx. Postavljanje zahtjeva restricted profila</em>
+  <em>Slika 45. Postavljanje zahtjeva restricted profila</em>
 </p>
 
 Primjenom navedenih sigurnosnih mjera uspješno su ispunjeni svi zahtjevi zadatka koji se odnose na primjenu najboljih sigurnosnih vježbi u Kubernetes okruženju. Rezultirajuća konfiguracija predstavlja ojačanu i sigurnu verziju aplikacije Chatty, koja je znatno otpornija na poznate napade i pogrešne konfiguracije u odnosu na ranije predstavljenu ranjivu implementaciju. Ovakav pristup jasno demonstrira važnost pravilne konfiguracije Kubernetes resursa te pruža kvalitetnu osnovu za usporednu analizu sigurnih i nesigurnih sustava u nastavku rada.
@@ -633,7 +633,7 @@ Iako i dalje postoje preostale ranjivosti visoke i kritične razine, one su u ve
 <p align="center">
   <img width="945" height="398" alt="image" src="https://github.com/user-attachments/assets/f7af6ef1-58e5-472e-a934-9fda30993d9b" />
   <br>
-  <em>Slika xx.Analiza backend aplikacije nakon jačanja sustava</em>
+  <em>Slika 46.Analiza backend aplikacije nakon jačanja sustava</em>
 </p>
 
 
@@ -645,7 +645,7 @@ Kod uvođenja ranjivosti frontend slike vidljivo je da je slika bazirana na Debi
 <p align="center">
   <img width="945" height="536" alt="image" src="https://github.com/user-attachments/assets/b22bd900-f787-46b8-bf76-e23fe0cade4f" />
   <br>
-  <em>Slika xx.Analiza frontend aplikacije nakon jačanja sustava</em>
+  <em>Slika 47.Analiza frontend aplikacije nakon jačanja sustava</em>
 </p>
 
 
@@ -657,12 +657,12 @@ Nakon uvođenja ranjivosti kube-bench je pokazao da je klaster djelomično ispra
 <p align="center">
  <img width="945" height="397" alt="image" src="https://github.com/user-attachments/assets/c48ac1dc-2cea-49ba-82f2-fa1580d0f430" />
   <br>
-  <em>Slika xx.Prikaz fail testova nakon jačanja sustava</em>
+  <em>Slika 48.Prikaz fail testova nakon jačanja sustava</em>
 </p>
 <p align="center">
 <img width="945" height="538" alt="image" src="https://github.com/user-attachments/assets/a08236f8-2d32-4b23-ac7c-1c5b4c3069e9" />
   <br>
-  <em>Slika xx.Prikaz fail testova nakon jačanja sustava</em>
+  <em>Slika 49.Prikaz fail testova nakon jačanja sustava</em>
 </p>
 
 
