@@ -567,7 +567,7 @@ Prvi korak jačanja sigurnosti odnosio se na ažuriranje kontejnerskih slika na 
 <p align="center">
   <img width="643" height="987" alt="image_2025-12-19_12-04-40" src="https://github.com/user-attachments/assets/4f63d7a3-8473-4b52-8c2d-77d678c50dd4" />
   <br>
-  <em>Slika 37. Ažuriranje starijih verzija slika u backend/Dockerfile</em>
+  <em>Slika 38. Ažuriranje starijih verzija slika u backend/Dockerfile</em>
 </p>
 
 <p align="center">
@@ -637,7 +637,7 @@ Iako i dalje postoje preostale ranjivosti visoke i kritične razine, one su u ve
 <p align="center">
   <img width="945" height="398" alt="image" src="https://github.com/user-attachments/assets/f7af6ef1-58e5-472e-a934-9fda30993d9b" />
   <br>
-  <em>Slika 46.Analiza backend aplikacije nakon jačanja sustava</em>
+  <em>Slika 46. Analiza backend aplikacije nakon jačanja sustava</em>
 </p>
 
 
@@ -649,7 +649,7 @@ Kod uvođenja ranjivosti frontend slike vidljivo je da je slika bazirana na Debi
 <p align="center">
   <img width="945" height="536" alt="image" src="https://github.com/user-attachments/assets/b22bd900-f787-46b8-bf76-e23fe0cade4f" />
   <br>
-  <em>Slika 47.Analiza frontend aplikacije nakon jačanja sustava</em>
+  <em>Slika 47. Analiza frontend aplikacije nakon jačanja sustava</em>
 </p>
 
 
@@ -661,12 +661,12 @@ Nakon uvođenja ranjivosti kube-bench je pokazao da je klaster djelomično ispra
 <p align="center">
  <img width="945" height="397" alt="image" src="https://github.com/user-attachments/assets/c48ac1dc-2cea-49ba-82f2-fa1580d0f430" />
   <br>
-  <em>Slika 48.Prikaz fail testova nakon jačanja sustava</em>
+  <em>Slika 48. Prikaz fail testova nakon jačanja sustava</em>
 </p>
 <p align="center">
 <img width="945" height="538" alt="image" src="https://github.com/user-attachments/assets/a08236f8-2d32-4b23-ac7c-1c5b4c3069e9" />
   <br>
-  <em>Slika 49.Prikaz fail testova nakon jačanja sustava</em>
+  <em>Slika 49. Prikaz fail testova nakon jačanja sustava</em>
 </p>
 
 
@@ -752,19 +752,17 @@ def format_trivy(json_text):
 
 Ovdje vidimo programski kod koji služi za definiranje pomoćnih funkcija za pomoć pri parsiranju sirovih podataka koji izlaze u json formatu iz alata Trivy i kube-bench. Kao što vidimo prva funkcija traži sve FAIL-ove iz kube-bench alata te ih sve parsira u jedan veliki string koji sadrži sve failove koje su nađeni. Ovaj dio skripte osigurava da izlaz imamo u pregledom obliku kao što možemo vidjeti na sljedećoj slici.
 <br>
+<p align="center">
 <img width="531" height="428" alt="image" src="https://github.com/user-attachments/assets/d7253fe8-9585-4a0e-9d6b-550fbd592353" />
 <br>
-##### Slika 28 Prikaz parsiranog izlaza iz alata kube-bench
-<br>
+<em>Slika 50. Prikaz parsiranog izlaza iz alata kube-bench</em>
+</p>
 Nakon njega slijedi parsiranje izlaza alata Trivy, ali s obzirom da je taj alat vraćao ogroman broj vunerabilities-a koji su bili statusa fixed ili will_not_fix koji su bili irelevantni za ono što mi smatramo ranjivostima zato ovaj parser služi da ukloni sve takve rezultate i samo ispiše one ostale koji nemaju taj status, odnosno zapravo jesu ranjivosti naše aplikacije. Vidimo naposljetku ispis ranjivosti kao na sljedećoj slici. <br>
-
+<p align="center">
 <img width="612" height="812" alt="image" src="https://github.com/user-attachments/assets/a7d6deb2-bf6d-42cf-a64b-f347f9cba01e" />
-
 <br>
-
-##### Slika 29 Prikaz ranjivosti dobijenih parsiranjem izlaza iz alata Trivy
-
-<br>
+<em>Slika 51. Prikaz ranjivosti dobijenih parsiranjem izlaza iz alata Trivy</em>
+</p>
 Nakon toga slijedi dio skripte koji je bio odgovoran za pokretanje naredbi alata za generiranje podataka o ranjivostima naše aplikacije.
 <br>
 <br>
@@ -830,9 +828,10 @@ if __name__ == "__main__":
 <br>
 
 Kao što vidimo ovaj programski kod služi za slaganje parametara naredbi koji pokreću izvođenje alata za skeniranje. Kako vidimo najprije se pokreće alat kube bench koji poziva već postojeću sliku Docker koja mora biti predinstalirana na računalu korisnika da bi skripta ispravno radila. Ovaj način pokreće već opisano način pokretanja kube bench alata koji pokreće jedan Kubernetes job unutar kojeg se odrađuje analiza klastera. Na sličan način se pokreće i alat kube-hunter koji isto analiziranje radi na način da pokreće Kubernetes job i jedan kontejner u jednom pod-u koji traži klaster i radi analizu-odnosno napad na klaster. Ali prije toga skripta čeka da se taj job smatra gotovim da može pristupiti podacima analize. Zatim slijede komande za pokretanje Trivy alata. Također se pokreće docker kontejner koji provodi analizu. Na kraju se uz pomoć već objašnjene funkcije za parsiranje daje izlaz iz trivy alata u json obliku u sirovu datoteku. Ostaje nam jedino još prikazati izlaz skripte za kube-hunter alat koji možemo vidjeti na sljedećoj slici. <br>
+<p align="center">
 <img width="576" height="522" alt="image" src="https://github.com/user-attachments/assets/5216759b-6d2f-45fc-b2c1-a3a613e5cc2c" /> <br>
-##### Slika 30 Prikaz izlaza alata kube-hunter
-<br>
+<em>Slika 52. Prikaz izlaza alata kube-hunter</em>
+</p>
 Kao što vidimo kube-hunter alat nam bez nekog posebnog parsiranja od strane naše skripte već daje izlaz koji možemo lako vidjeti koji dio naše aplikacije ima ranjivosti prema ovome alatu.<br>
 Na kraju skripte još samo imamo generiranje sadržaja HTML izvješća za jednostavan pregled u bilo kojem pretraživaču. Možemo vidjeti na sljedećem programskom kodu.
 <br>
@@ -855,10 +854,12 @@ html = "<html><head><title>K8s Scan Report</title></head><body>"
 <br>
 Kao što vidimo ovaj dio koda jednostavno stvara HTML datoteku ručno unutar skripte koja ima jednostavni naslov, datum kreiranja i izlaze sva tri alata korištena za skeniranje. Nakon pokretanja skripte naredbom python scanning_automatization.py unutar CMD-a i nakon završetka izvršavanja možemo vidjeti izlaz kao na sljedećoj slici.<br>
 
+<p align="center">
 <img width="945" height="274" alt="image" src="https://github.com/user-attachments/assets/cdc79abc-1160-4419-ad99-802b563d589e" />
 
 <br>
 
-##### Slika 31 Prikaz izlaza nakon pokretanja skripte za automatsko skeniranje <br>
+<em>Slika 53. Prikaz izlaza nakon pokretanja skripte za automatsko skeniranje </em>
+</p>
 
 
