@@ -7,7 +7,7 @@ Najprije započinjemo sa instalacijom minikube-a na lokalno računalo. S obzirom
 <br><br>
 <img width="765" height="479" alt="image" src="https://github.com/user-attachments/assets/f9740390-0bfc-490a-9453-729b6c5722fe" />
 <br>
-##### Slika 1 Prikaz instalacije minikube-a
+  <em>Slika 2. Prikaz instalacije minikube-a</em>
 <br>
 Nakon što smo preuzeli instalacijsku datoteku (ako smo odabrali tu opciju) pokreće se installer za minikube distribuciju. Installer samo predstavlja jednostavno click-through sučelje gdje samo potvrdimo lokaciju instalacije i odaberemo jezik. Nakon toga kao što vidimo na prethodnoj slici je potrebno pokrenuti PowerShell aplikaciju na računalu kao administrator sustava. Nakon pokretanja PowerShell-a kopiramo sljedeću naredbu unutar njega:
 <br><br>
