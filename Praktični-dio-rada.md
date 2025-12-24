@@ -32,13 +32,12 @@ minikube start
 ```
 <br>
 Nakon pokretanja ove naredbe i njenog završetka dobijamo sljedeći zaslon.
-<br><br>
+<br>
+<p align="center">
 <img width="945" height="293" alt="image" src="https://github.com/user-attachments/assets/b148404e-4036-4130-8f93-3cc0c3facb4d" />
 <br>
-
-##### Slika 2 Prikaz uspješnog stvaranja klastera
-
-<br>
+<em>Slika 3. Prikaz uspješnog stvaranja klastera</em>
+</p>
 Kao što vidimo samim pokretanjem naredbe minikube je odradio mnog stvari sam. Među njima su pokretanje na dockeru, stvaranje kontrolne ravni, konfiguracija mreže te usmjeravanje alata kubectl na naš novostvoreni klaster. Kubectl je kontrolni alat za sve zadatke koji su potrebni prilikom stvaranja, uređivanja i brisanja bilo kakvih resursa za klaster. Koristit će se više kasnije prilikom pokretanja aplikacije na klasteru.
 
 Za sada možemo vidjeti status naše aplikacije pomoću komande : minikube status 
@@ -89,32 +88,37 @@ kube-system   storage-provisioner                        1/1     Running   0    
 <br><br>
 Tu vidimo razne dijelove koji se koriste za upravljanje našim klasterom kao što su etcd, apiserver, proxy, controller-manager, scheduler i storage-provisioner. 
 
-Osim toga postoje druge jednostavne naredbe za upravljanje našim klasterom. Naredba: minikube pause se koristi za trenutno pauziranje rada našeg klastera ukoliko želimo zaustaviti rad klastera, ali ne izbrisati ga. Rezultira sljedećim izlazom: <br><br>
+Osim toga postoje druge jednostavne naredbe za upravljanje našim klasterom. Naredba: minikube pause se koristi za trenutno pauziranje rada našeg klastera ukoliko želimo zaustaviti rad klastera, ali ne izbrisati ga. Rezultira sljedećim izlazom: <br>
+<p align="center">
 <img width="945" height="81" alt="image" src="https://github.com/user-attachments/assets/d69c4f47-0ce3-4afb-b369-8ca88d29082c" />
 <br>
-##### Slika 3 Izlaz naredbe minikube pause <br>
+<em>Slika 4. Izlaz naredbe minikube pause </em>
+</p>
 
-Kao što možemo vidjeti sve one komponente koje se koriste za upravljanje klasterom uključujući i kontrolnu ravan se nalaze u zasebnim kontejnerima te ih sve pauzira ova naredba. Naredba koja ponovno pokreće naš Kubernetes klaster je minikube unpause koja rezultira relativno sličnim izlazom: <br><br>
-
+Kao što možemo vidjeti sve one komponente koje se koriste za upravljanje klasterom uključujući i kontrolnu ravan se nalaze u zasebnim kontejnerima te ih sve pauzira ova naredba. Naredba koja ponovno pokreće naš Kubernetes klaster je minikube unpause koja rezultira relativno sličnim izlazom: <br>
+<p align="center">
 <img width="945" height="83" alt="image" src="https://github.com/user-attachments/assets/b58c1a6f-fead-453a-828d-627912bfff53" /> <br>
-##### Slika 4 Izlaz naredbe minikube pause <br>
+<em>Slika 5. Izlaz naredbe minikube pause </em>
+</p>
 
-Ako želimo totalno zaustaviti rad klastera na našem računalu bez pauziranja koristimo naredbu minikube stop. Ta naredba rezultira jednostavnim ispisom poruke o zaustavljanju jednog čvora kao što vidimo na sljedećoj slici <br><br>
+Ako želimo totalno zaustaviti rad klastera na našem računalu bez pauziranja koristimo naredbu minikube stop. Ta naredba rezultira jednostavnim ispisom poruke o zaustavljanju jednog čvora kao što vidimo na sljedećoj slici <br>
+<p align="center">
 <img width="411" height="122" alt="image" src="https://github.com/user-attachments/assets/afa1b102-39ef-4b4a-8182-9ee57c29698a" /> 
 <br>
-##### Slika 5 Rezultat naredbe minikube stop
-<br>
+<em>Slika 6. Rezultat naredbe minikube stop</em>
+</p>
 
 Također ako želimo izbrisati Kubernetes klaster sa računala pokrenuli bi naredbu minikube delete minikube jer se naš trenutni klaster naziva minikube. S obzirom da nam to ne treba nećemo ni demonstrirati rad te naredbe jer bi to značilo ponovni proces dizanja klastera na računalu.
 
 Još jedna važna stvar koju moramo spomenuti pod osnovne jest da postoji još veliki broj naredbi i uz pomoć komande minikube i kubectl koji se mogu koristiti za rukovanje klasterima, podovima, slikama kontejnera unutar tih podova i slično. Neke od važnijih u tom konekstu su: minikube addons, kubectl logs, kubectl create deployment/service/pod, kubectl describe -vrsta resursa -ime resursa, kubectl exec i slične komande. No upravo radi većeg broja komandi ovdje ćemo u sljedećem dijelu prilikom demonstracije pokretanja višeslojne aplikacije na našem klasteru prikazati i objasniti samo one relevantne za naš primjer. 
-Osim navedenih postoji još jedna iznimno korisna komanda za vizualni pregled resursa koji su unutar našeg klastera, a to je komanda minikube dashboard. Pokretanjem te komande nam minikube otvara u našem zadanom osnovnom browseru cijeli GUI kojim možemo pregledavati naš klaster. Prikaz toga možemo vidjeti na sljedećoj slici. <br><br>
-
+Osim navedenih postoji još jedna iznimno korisna komanda za vizualni pregled resursa koji su unutar našeg klastera, a to je komanda minikube dashboard. Pokretanjem te komande nam minikube otvara u našem zadanom osnovnom browseru cijeli GUI kojim možemo pregledavati naš klaster. Prikaz toga možemo vidjeti na sljedećoj slici. <br>
+<p align="center">
 <img width="945" height="464" alt="image" src="https://github.com/user-attachments/assets/e8678a93-1f14-404d-b5d7-9bb48b8d5633" />
 <br>
 
-##### Slika 6 Prikaz minikube dashboard browser alata
+<em>Slika 7. Prikaz minikube dashboard browser alata</em>
 <br>
+</p>
 Kao što vidimo na prethodnoj slici trenutno nam jedino što možemo vidjeti je prikaz samo jednog čvora koji smo stvorili u osnovnom klasteru koji je u biti čvor kontrolne ravni. Osim toga ne možemo trenutno puno vidjeti na Dashboard alatu, međutim kasnije kada napravimo deployment-e na naš klaster ovaj pogled će biti drugačiji i imati ćemo više informacija o našem klasteru. 
 
 To je bio osnovni pregled stvaranja i jednostavnog upravljanja klasterom u minikube distribuciji Kubernetesa. U sljedećem poglavlju radimo pregled deployment-a višeslojne aplikacije na lokalni minikube klaster.
@@ -124,11 +128,11 @@ To je bio osnovni pregled stvaranja i jednostavnog upravljanja klasterom u minik
 ## 3.2. Pokretanje višeslojne aplikacije na klasteru
 
 U ovom poglavlju ćemo proučiti jedan od načina pokretanja višeslojne aplikacije na minikube distribuciji. S obzirom na to da je primarni zadatak ovog rada pregled, rad i skeniranje ranjivosti u Kubernetesu našli smo već implementiranu aplikaciju koju ćemo koristiti kao primjer načina postavljanja aplikacija na minikube distribuciju. Aplikacija se nalazi na repozitoriju https://github.com/krishna26605/Chat-app-K8s-minikube. Predstavlja implementaciju chat aplikacije koja se može koristiti za real-time razgovor između raznih prijavljenih klijenata. Na sljedećoj slici vidimo aplikaciju u akciji.
-<br>
+<p align="center">
 <img width="872" height="444" alt="image" src="https://github.com/user-attachments/assets/38d01062-ee51-47ac-bd2c-856b74e9c6ea" />
 <br>
-##### Slika 7 Slika razgovora između 2 klijenta
-<br> 
+<em>Slika 8. Slika razgovora između 2 klijenta</em>
+</p>
 
 Kao što možemo vidjeti na prethodnoj slici aplikacija Chatty implementirana od strane autora - Krishna Nikam sa čijeg smo repozitorija preuzeli kod za aplikaciju omogućuje real-time razgovor između svih klijenata na mreži prijavljenih u aplikaciju. Na prethodnoj slici imamo 2 aktivna klijenta prijavljena u 2 različita browsera koji simuliraju aplikaciju za razgovor. Aplikacija je dizajnirana kao višeslojna i raspoređena je na klasične 3 razine. Na prvoj razini, odnosno frontend-u je aplikacija pisana u React-u. Na drugoj razini – backend-u je aplikacija pisana u Node.js-u dok je na posljednjem sloju, odnosno sloju baze implementirana baza u obliku MongoDB baze podataka. Pri postavljanju ove aplikacije na naš Kubernetes klaster je bilo najprije potrebno klonirati repozitorij u neku lokalnu datoteku. 
 <br>
@@ -140,16 +144,16 @@ docker build -t krishna026/chat-app-backend-image:latest .
 ```
 <br>
 Ovim naredbama se pokreće docker build koji služi za gradnju slike na lokalnom računalu iz Dockerfile datoteke koja se nalazi u backend direktoriju ovog repozitorija. Time se stvara nova slika na našem računalu koja sadrži okruženje za pokretanje backend dijela projekta. <br>
- 
+<p align="center">
 <img width="943" height="837" alt="image" src="https://github.com/user-attachments/assets/18592c54-dfb3-482b-818f-b7ec31f759d0" /> <br>
-##### Slika 8 Pokretanje naredbe docker build nad backend Dockerfile-om
+<em>Slika 9. Pokretanje naredbe docker build nad backend Dockerfile-om</em>
 <br>
 <img width="768" height="1052" alt="image" src="https://github.com/user-attachments/assets/86c41d05-b90f-4f58-aba1-ef600659f4b5" />
 
 <br>
 
-##### Slika 9 Prikaz Dockerfile-a za stvaranje slike backenda
-
+<em>Slika 10. Prikaz Dockerfile-a za stvaranje slike backenda</em>
+</p>
 <br>
 Kao što možemo vidjeti na prethodnoj slici izlaz docker build metode u konzoli nam prikazuje stvaranje slike za backend dio projekta. U sljedećoj slici možemo zapravo vidjeti Dockerfile koji je korišten za stvaranje te slike.<br>
  
