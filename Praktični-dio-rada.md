@@ -4,11 +4,11 @@
 
 U ovom dijelu započinjemo našu implementaciju praktičnog dijela projekta gdje ćemo u početku prikazati na koji način se kreira i pokreće Kubernetes klaster na lokalnom računalu. Ovaj početni dio manje-više prati osnovnu stranicu za preuzimanje i pokretanje klastera na minikube-ovim službenim stranicama. (Minikube Start, 2025).
 Najprije započinjemo sa instalacijom minikube-a na lokalno računalo. S obzirom da su sva računala članova tima na operacijskom sustavu Windows radi jednostavnosti smo odabrali da se sve odvija na tom OS-u. S time i odabiremo opciju za instalaciju koju možemo vidjeti na sljedećoj slici.
-<br><br>
+<p align="center">
 <img width="765" height="479" alt="image" src="https://github.com/user-attachments/assets/f9740390-0bfc-490a-9453-729b6c5722fe" />
 <br>
   <em>Slika 2. Prikaz instalacije minikube-a</em>
-<br>
+</p>
 <br>
 Nakon što smo preuzeli instalacijsku datoteku (ako smo odabrali tu opciju) pokreće se installer za minikube distribuciju. Installer samo predstavlja jednostavno click-through sučelje gdje samo potvrdimo lokaciju instalacije i odaberemo jezik. Nakon toga kao što vidimo na prethodnoj slici je potrebno pokrenuti PowerShell aplikaciju na računalu kao administrator sustava. Nakon pokretanja PowerShell-a kopiramo sljedeću naredbu unutar njega:
 <br><br>
