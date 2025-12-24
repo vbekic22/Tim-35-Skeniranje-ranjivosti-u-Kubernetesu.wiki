@@ -526,7 +526,8 @@ U usporedbi s početnim stanjem, jasno je vidljivo da se nakon uvođenja ranjivo
 Za razliku od početne analize, gdje frontend Docker slika nije sadržavala kritične sigurnosne probleme, ranjiva verzija slike pokazuje znatno lošiji sigurnosni profil, usporediv s backend aplikacijom nakon uvođenja ranjivosti. Time se jasno potvrđuje da sigurnost frontend aplikacije ne ovisi samo o JavaScript kodu ili frameworku, već i o kvaliteti i ažurnosti osnovnog operacijskog sustava unutar kontejnera.
 
 Zaključno, usporedba Trivy analize prije i nakon uvođenja ranjivosti za frontend aplikaciju pokazuje da je sigurnosno stanje značajno degradirano isključivo zbog promjene bazne Docker slike. Dok je početno stanje predstavljalo nisku razinu rizika, stanje nakon uvođenja ranjivosti sadrži velik broj visoko rizičnih i kritičnih propusta na sistemskoj razini. Ovi rezultati dodatno potvrđuju važnost korištenja modernih, minimalnih i redovito ažuriranih baznih Docker slika, čak i za frontend aplikacije, te pokazuju kako Trivy omogućuje jasnu i mjerljivu usporedbu sigurnosnog stanja prije i nakon namjernih sigurnosnih kompromitacija.
-###  3.6.2.
+
+###  3.6.2. Kube-bench
 U cilju procjene utjecaja namjerno uvedenih ranjivosti na sigurnosnu konfiguraciju Kubernetes klastera, provedena je kube-bench analiza prije i nakon uvođenja ranjivosti. Alat kube-bench provjerava usklađenost Kubernetes klastera s CIS (Center for Internet Security) Kubernetes Benchmarkom, pri čemu se fokusira isključivo na konfiguraciju klastera, kontrolne ravnine (control plane), čvorova (worker nodes) i sigurnosnih politika, a ne na sadržaj aplikacija ili kontejnerskih slika.
 
 Usporedbom rezultata kube-bench analize prije i nakon uvođenja ranjivosti vidljivo je da nije došlo do nikakvih promjena u rezultatima skeniranja. Ukupan broj prolaznih (PASS), neuspješnih (FAIL) i upozoravajućih (WARN) provjera ostao je identičan u oba slučaja. U oba mjerenja zabilježeno je ukupno 57 provjera s oznakom PASS, 14 provjera s oznakom FAIL i 62 provjere s oznakom WARN, dok nije bilo informativnih (INFO) zapisa u završnom sažetku.
@@ -542,6 +543,7 @@ U dijelu koji se odnosi na Kubernetes Policies, uključujući RBAC, Pod Security
 Neizmijenjeni rezultati kube-bench analize jasno pokazuju da uvođenje ranjivosti na razini aplikacije i Docker slike ne utječe na sigurnosnu konfiguraciju Kubernetes klastera. To je očekivano ponašanje jer kube-bench ne analizira aplikacijski sloj niti kontejnerske slike, već isključivo statičku konfiguraciju Kubernetes infrastrukture u odnosu na CIS sigurnosne smjernice.
 
 Zaključno, kube-bench u ovom radu služi kao alat za procjenu bazne sigurnosne konfiguracije klastera, koja ostaje konstantna bez obzira na uvođenje ranjivosti u aplikacijama. Ovaj rezultat dodatno potvrđuje ispravnost odabira alata, jer jasno razdvaja sigurnosne probleme na razini infrastrukture (kube-bench) od onih na razini kontejnera i aplikacija (Trivy) te perspektive napadača unutar klastera (kube-hunter).
+
 ### 3.6.3. Kube-hunter
 Usporedbom rezultata kube-hunter analize prije i nakon uvođenja ranjivosti vidljivo je da se sigurnosno stanje Kubernetes klastera nije bitno promijenilo u smislu vrste detektiranih ranjivosti, ali se njihova važnost i kontekst nakon uvođenja ranjivosti dodatno naglašavaju. U oba slučaja kube-hunter je identificirao iste ključne izložene komponente klastera i iste obrasce potencijalnog napada, što potvrđuje da se osnovna sigurnosna konfiguracija klastera nije mijenjala tijekom eksperimenta.
 
