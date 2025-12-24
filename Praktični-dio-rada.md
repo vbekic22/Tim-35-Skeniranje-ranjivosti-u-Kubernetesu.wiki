@@ -128,6 +128,7 @@ To je bio osnovni pregled stvaranja i jednostavnog upravljanja klasterom u minik
 ## 3.2. Pokretanje višeslojne aplikacije na klasteru
 
 U ovom poglavlju ćemo proučiti jedan od načina pokretanja višeslojne aplikacije na minikube distribuciji. S obzirom na to da je primarni zadatak ovog rada pregled, rad i skeniranje ranjivosti u Kubernetesu našli smo već implementiranu aplikaciju koju ćemo koristiti kao primjer načina postavljanja aplikacija na minikube distribuciju. Aplikacija se nalazi na repozitoriju https://github.com/krishna26605/Chat-app-K8s-minikube. Predstavlja implementaciju chat aplikacije koja se može koristiti za real-time razgovor između raznih prijavljenih klijenata. Na sljedećoj slici vidimo aplikaciju u akciji.
+
 <p align="center">
 <img width="872" height="444" alt="image" src="https://github.com/user-attachments/assets/38d01062-ee51-47ac-bd2c-856b74e9c6ea" />
 <br>
@@ -147,11 +148,11 @@ Ovim naredbama se pokreće docker build koji služi za gradnju slike na lokalnom
 <p align="center">
 <img width="943" height="837" alt="image" src="https://github.com/user-attachments/assets/18592c54-dfb3-482b-818f-b7ec31f759d0" /> <br>
 <em>Slika 9. Pokretanje naredbe docker build nad backend Dockerfile-om</em>
+</p>
 <br>
+<p align="center">
 <img width="768" height="1052" alt="image" src="https://github.com/user-attachments/assets/86c41d05-b90f-4f58-aba1-ef600659f4b5" />
-
 <br>
-
 <em>Slika 10. Prikaz Dockerfile-a za stvaranje slike backenda</em>
 </p>
 <br>
@@ -167,21 +168,23 @@ docker build -t krishna026/chat-app-frontend-image:latest .
 ```
 <br>
 Ovim naredbama ćemo stvoriti sliku iz Dockerfile datoteke koja se nalazi u frontend direktoriju. Pokretanjem dobijamo sličan izlaz kao i u pokretanju stvaranja slike za backend pa nećemo to ni prikazivati ovdje. Jedino što nam je ostalo je prikazati datoteku koja se koristi za stvaranje spomenute slike za frontend. To možemo vidjeti na sljedećoj slici. <br>
-
+<p align="center">
 <img width="740" height="930" alt="image" src="https://github.com/user-attachments/assets/73644458-ca05-4100-bced-a463843c514b" /> <br>
-##### Slika 10 Prikaz slike Dockerfile-a za stvaranje slike frontenda
+<em>Slika 11. Prikaz slike Dockerfile-a za stvaranje slike frontenda</em>
 <br>
+</p>
 Ova Dockerfile konfiguracija koristi Node 18-alpine sliku za instaliranje svih potrebnih ovisnosti u izoliranom sloju "buildera", stvaranje produkcijskog paketa frontenda i postavljanje rezultata izgradnje u /app/dist. S tim, konačna slika miče osnovne ngnix resurse koji uključuju Node.js, izvorne datoteke ili ostale ovisnosti, što dodatno značajno smanjuje veličinu stvorene slike na lokalnom računalu. 
 
 U drugoj fazi pokreće potpuno novu i čistu sliku temeljenu na nginx:stable-alpine, a zadani statički sadržaj Nginxa se uklanja kako bi se spriječilo posluživanje neželjenih i nepotrebnih datoteka. Zatim se izgrađeni frontend artefakti iz prve faze kopiraju u /usr/share/nginx/html, što je direktorij iz kojeg Nginx obično poslužuje statičke resurse.
 
 Osim toga, prepisuje nginx konfiguraciju-nginx.conf- kako bi se ispravno postavila pravila usmjeravanja, predmemoriranja ili rezervna pravila, kao što su rezervna pravila SPA index.html. Konačno, port 80 je otvoren za pristup aplikaciji, a nginx se pokreće u "daemon off" načinu rada kako bi se zadržao kao proces broj 1 unutar kontejnera, što je standardna praksa za Docker okruženja. Time smo stvorili sliku frontenda i backenda na našem računalu. Prikaz tih slika imamo i unutar naše Docker Desktop aplikacije koja omogućuje kontejnerizaciju na našem računalu. To također možemo vidjeti na sljedećoj slici.
 <br>
+<p align="center">
 <img width="945" height="74" alt="image" src="https://github.com/user-attachments/assets/ec321286-f613-4578-a917-facd99877fe6" />
 
 <br>
-
-##### Slika 11 Prikaz stvorenih slika iz Dockerfile-ova
+<em>Slika 12. Prikaz stvorenih slika iz Dockerfile-ova</em>
+</p>
 
 <br>
 Nakon osnovnog stvaranja slika potrebno je pokrenuti naredbe za pokretanje tih slika u minikube klasteru. Vlasnik repozitorija je složio to sve u yaml datoteke koje stvaraju sve minikube resurse te navodi da se sve pokreće sa sljedećim naredbama.
@@ -199,34 +202,27 @@ Naredba apply koja se koristi u kubectl alatu služi za primjenu konfiguracije k
 <br>
 Sada ćemo samo kratko prikazati sadržaje glavnih yaml datoteka da dobijemo osjećaj kako zapravo aplikacija funkcionira „ispod haube“ po pitanju minikube postavki. Bitno je naglasiti da s ovim nećemo raditi pregled koda Chatty aplikacije, nego samo postavki koji se tiču teme ovog rada, odnosno Kubernetes konfiguracije. Spomenuto je bilo u ranijem dijelu da se preostale konfiguracijske datoteke sastoje on frontend/backend deploymenta i servisa te postavki za bazu. S obzirom da su deployment i servis datoteke za slučajeve frontenda i backenda jako slične odabrati ćemo samo jednu da prikažemo način na koji funkcionira postavljanje konfiguracije za te resurse. Prikaz backend deploymenta i servisa imamo na sljedećim slikama. <br>
 
+<p align="center">
 <img width="724" height="806" alt="image" src="https://github.com/user-attachments/assets/3b912b8d-a655-459a-a176-bce7cb6dca22" />
-
 <br>
-
-##### Slika 12 Prikaz yaml konfiguracijske datoteke za backend deployment
-
-<br>
+<em>Slika 13. Prikaz yaml konfiguracijske datoteke za backend deployment</em>
+</p>
 
 Vidimo da se na početku definiraju neke osnovne stvari poput vrste definiranog resursa i namespace-a unutar kojeg će biti kreiran. Prvi zanimljiv tag je zapravo template koji definira u sebi sve ostalo. On u biti predstavlja nacrt za to kako će izgledati naš stvoreni pod i njegovi kontejneri unutar klastera. Kao što vidimo preuzima se slika koju smo ranije buildali za backend - krishna026/chat-app-backend-image. Autor također definira i resurse memorije i cpu-a za ovaj kontejner. Nakon toga slijedi izlaganje backend kontejnera na portu 5001 da se može komunicirati sa njim te nakon toga provodi postavljanje okruženja za spajanje sa bazom. Slijedi postavljanje dostupnih environment varijabli unutar ovog kontejnera koje u biti predstavljaju varijable za spajanje i komunikaciju sa bazom podataka i definiranje varijable za port backenda.Slijedi prikaz servisa za ovaj deployment. <br>
 
+<p align="center">
 <img width="340" height="381" alt="image" src="https://github.com/user-attachments/assets/8ec5d681-2ed7-416b-a005-fa4b05e7481a" />
-
 <br>
-
-##### Slika 13 Prikaz servisa za deployment za backend
-
-<br>
+<em>Slika 14. Prikaz servisa za deployment za backend</em>
+</p>
 
 Kao što vidimo servis ima puno kraću konfiguraciju. S obzirom da servis u Kubernetes minikube distribuciji predstavlja stabilnu mrežnu “adresu” (IP + port) koja pokazuje prema pod-ovima. Budući da se pod-ovi stalno brišu i kreiraju, mijenjaju svoje interne IP adrese. Da bi im mogli pristupiti neovisno o tome na kojoj su trenutno adresi koristi se servis u Kubernetesu. Dakle zato imamo ovakvu konfiguraciju. Osim toga je vrijedno još pogledati ingress konfiguraciju koju možemo vidjeti na sljedećoj slici.
 <br>
-
+<p align="center">
 <img width="596" height="744" alt="image" src="https://github.com/user-attachments/assets/f94567ef-2d78-4a1c-b7bc-e6e11fb0b8b6" />
-
 <br>
-
-##### Slika 14 Prikaz ingress mrežne konfiguracije 
-
-<br>
+<em>Slika 15. Prikaz ingress mrežne konfiguracije</em>
+</p>
 
 Možemo vidjeti da su na početku definirani osnovni elementi, poput vrste resursa (Ingress) i imenskog prostora unutar kojeg će se kreirati. Nakon toga slijede oznake i napomene, koje se koriste za dodatnu konfiguraciju, poput pravila preusmjeravanja i onemogućavanja HTTPS preusmjeravanja u lokalnom okruženju. Najzanimljiviji dio je unutar oznake spec, gdje su definirana pravila usmjeravanja. Ovdje se određuje da će sav promet koji dolazi na korijensku rutu (/) biti poslan na frontend servis, dok će svi zahtjevi koji počinju s /api biti preusmjereni na backend servis na portu 5001. Na taj način, Ingress služi kao sloj koji omogućuje jednostavno usmjeravanje HTTP prometa na različite komponente aplikacije unutar klastera.
 <br>
@@ -242,9 +238,10 @@ sudo -E kubectl port-forward service/ingress-nginx-controller -n ingress-nginx 8
 
 Nakon ovoga naša aplikacija je pokrenuta i možemo je vidjeti ili kroz CMD preglednom komandom kubectl get pods -n chat-app gdje će nam prikazati pod-ove pokrenute na našem minikube klasteru ili koristeći browser na localhostu (http://localhost/login) s time da se u datoteci ingress.yaml opcija host pretvori iz chat-app.com u localhost. Nakon toga kada pokrenemo localhost u nekom od naših browsera prikazuje nam se osnovni login prozor kojeg možemo vidjeti na sljedećoj slici.
 <br>
+<p align="center">
 <img width="742" height="811" alt="image" src="https://github.com/user-attachments/assets/e3d96ec3-64c0-47c8-aad1-68d4cae7212f" />
-##### Slika 15 Prikaz login ekrana nakon pokretanja aplikacije
-<br>
+<em>Slika 16. Prikaz login ekrana nakon pokretanja aplikacije</em>
+</p>
 
 ## 3.3. Instalacija alata za skeniranje ranjivosti
 
