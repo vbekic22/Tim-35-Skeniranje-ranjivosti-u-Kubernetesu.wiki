@@ -655,7 +655,7 @@ Kod uvođenja ranjivosti frontend slike vidljivo je da je slika bazirana na Debi
 
 
 
-### Kube-bench
+### 3.8.2. Kube-bench
 Nakon uvođenja ranjivosti kube-bench je pokazao da je klaster djelomično ispravno konfiguriran (57 PASS), ali da i dalje ima značajan broj odstupanja (14 FAIL i 62 WARN), pri čemu su najkritičniji FAIL-ovi bili vezani uz preširoke dozvole/krivo vlasništvo nad etcd data direktorijem (1.1.11, 1.1.12), krivo vlasništvo nad Kubernetes PKI direktorijem (1.1.19), nedostavljen/krivo postavljen kubelet CA prema API serveru (1.2.5), ostavljen uključen profiling na API serveru, controller manageru i scheduleru (1.2.15, 1.3.2, 1.4.1), nepostavljen audit logging (audit-log-path i rotacija/log limiti), te problemi s dozvolama kubelet servisa i/ili kubelet konfiguracije na worker nodeovima (4.1.1 i 4.1.9), dok je velik dio WARN-ova bio “manual hardening” (CNI i PKI permissioni, anonymous-auth, AlwaysPullImages/EventRateLimit, enkripcija secreta, jaki TLS cipheri, audit policy, RBAC i politike). Nakon jačanja sigurnosti (prema priloženim slikama) dio ranijih problema je uklonjen jer se više ne pojavljuju među FAIL-ovima (npr. raniji kubelet permission FAIL-ovi i produljenje service account tokena), ali i dalje ostaju ključni FAIL-ovi koji najviše ruše ocjenu: etcd data directory permissions/ownership (1.1.11, 1.1.12), PKI ownership (1.1.19), kubelet-certificate-authority prema apiserveru (1.2.5), još uvijek nedovoljno “zatvoren” apiserver (npr. insecure-port i zahtjevi oko PSP-a) te audit logging parametri i profiling postavke, a dodatno se vidi i FAIL na kubelet strani za protect-kernel-defaults; WARN-ovi su i dalje pretežno stavke koje traže ručnu doradu politika i sigurnosnih postavki (TLS cipheri, enkripcija, admission kontroleri, audit policy i RBAC minimizacija), što znači da je hardening popravio dio konfiguracijskih propusta, ali najvažniji kontrol-plane i audit/profiling zahtjevi još nisu u potpunosti zatvoreni.
 
 <p align="center">
@@ -670,7 +670,7 @@ Nakon uvođenja ranjivosti kube-bench je pokazao da je klaster djelomično ispra
 </p>
 
 
-### Kube-hunter
+### 3.8.3. Kube-hunter
 U oba pokretanja kube-huntera (nakon uvođenja ranjivosti i nakon jačanja sigurnosti) rezultat je praktički isti: otkrivena su ista dva izložena servisa (Kubelet API na 10.244.0.1:10250 i API Server na 10.96.0.1:443) te isti skup ranjivosti, što znači da provedene mjere očito nisu promijenile ono što kube-hunter provjerava/vidi u ovom scenariju. U oba slučaja kube-hunter unutar vlastitog poda prijavljuje lokalne probleme “Read access to pod's service account token” (KHV050), “Access to pod's secrets” i “CAP_NET_RAW Enabled”, što su tipične stvari koje proizlaze iz činjenice da pod po defaultu dobiva service account token, montane Kubernetes secret-e te mrežne capabilityje (CAP_NET_RAW). Također, u oba slučaja na API serveru prijavljuje “K8s Version Disclosure” (KHV002) jer je moguće dobiti verziju klastera (npr. preko /version), te “Access to API using service account token” (KHV005) jer je API server dostupan i može se pokušati pristupiti koristeći token iz poda (stvarna ozbiljnost tu ovisi o RBAC pravilima, ali kube-hunter to svejedno prijavi kao potencijal). Zaključak usporedbe je da “jačanje sigurnosti” koje si proveo nije uklonilo (1) dostupnost API servera/Kubelet API-ja iz perspektive kube-hunter poda niti (2) činjenicu da pod ima token/secrete i CAP_NET_RAW, pa kube-hunter i dalje nalazi identične stavke kao i prije.
 
 ## 3.9. Skripta za automatsko pokretanje i skeniranje 
